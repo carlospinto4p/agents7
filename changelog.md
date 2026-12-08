@@ -2,6 +2,18 @@
 ## Changelog - Agents7
 
 
+### v9.25.26 - 8th December 2026
+
+- Fixed `src/agents7/agents/context_guard.py`: `GuardVerdict.value`
+  now tells the guard model that true accepts, false rejects, and
+  that `IN_CHARACTER` goes with true. With the inherited description
+  `deepseek-flash` rejected 12 of 20 correct goodbyes while naming
+  `IN_CHARACTER` as the reason; with it, 0 of 20. It still rejected
+  all 30 character breaks from galanto's guard benchmark.
+- Added `tests/test_context_guard.py`:
+  `test_guard_verdict_schema_says_which_value_accepts`.
+
+
 ### v9.25.25 - 25th November 2026
 
 - Rotated changelog: archived 3 entries to `changelog/2026.md`.

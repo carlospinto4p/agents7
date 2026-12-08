@@ -83,6 +83,20 @@ def test_guard_reason_members():
     }
 
 
+def test_guard_verdict_schema_says_which_value_accepts():
+    """The schema tells the guard model what ``value`` means.
+
+    With the inherited "extracted value of the property", a cheap
+    guard model answered ``value=false`` with ``IN_CHARACTER`` in
+    20 of 31 verdicts on galanto's tenth read, rejecting replies it
+    had judged fine.
+    """
+    schema = GuardVerdict.model_json_schema()
+    description = schema["properties"]["value"]["description"]
+    assert "true accepts" in description
+    assert "IN_CHARACTER" in description
+
+
 def test_guard_verdict_is_property_subclass():
     """GuardVerdict inherits from Property[bool]."""
     assert issubclass(GuardVerdict, Property)

@@ -39,6 +39,20 @@ class GuardVerdict(Property[bool]):
 
     NOT_APPLICABLE = False
 
+    # Redeclared only to describe it. The inherited description,
+    # "the extracted value of the property", does not say which
+    # way accepts, and `deepseek-flash` then wrote `false` beside
+    # `IN_CHARACTER` in 20 of 31 verdicts (galanto's tenth read,
+    # 8th December 2026). The pairing is the prompt's own
+    # Decision Rules.
+    value: bool | None = Field(
+        default=None,
+        description=(
+            "true accepts the response, false rejects it. "
+            "IN_CHARACTER always goes with true; any other "
+            "reason goes with false."
+        ),
+    )
     reason: GuardReason
     fix: str | None = Field(
         default=None,
