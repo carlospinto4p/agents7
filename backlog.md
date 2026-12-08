@@ -12,6 +12,17 @@
   that is what was sent. Decide what to send when the last fix equals
   the rejected text (an earlier fix, or treat it as no fix), and add a
   regression test. Priority: MEDIUM. Effort: Small.
+- [ ] **A guard retry is told why, never what.** `_add_feedback` in
+  `src/agents7/agents/guarded.py` sends the regeneration only the
+  rejection reason; the guard's `fix` reaches the chatter only in the
+  last, fix-guided attempt. In galanto's tenth read, turn 3, the guard
+  rejected a reply to a man as "off-topic" while offering the scene's
+  goodbye as its fix, and each retry went back to the topic, cooking,
+  instead of leaving. Decide whether retries should carry the fix too,
+  and measure it on galanto's `scripts/man_cutoff_probe.py --guarded`
+  (the guard rejected 28 drafts over ten replays on 8th December 2026,
+  `data/man_cutoff/2026-12-08-205646-guarded/` in that repository).
+  Priority: MEDIUM. Effort: Small.
 
 ### 2026.11.07 (found while rewording the changelogs)
 
