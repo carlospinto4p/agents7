@@ -97,6 +97,16 @@ def test_guard_verdict_schema_says_which_value_accepts():
     assert "IN_CHARACTER" in description
 
 
+def test_guard_verdict_schema_puts_reason_before_value():
+    """The guard names its reason before it decides.
+
+    In 30 full replays of galanto's turn 3, `deepseek-flash`
+    rejected 13 correct first drafts value first and 6 reason first.
+    """
+    schema = GuardVerdict.model_json_schema()
+    assert list(schema["properties"])[:2] == ["reason", "value"]
+
+
 def test_guard_verdict_is_property_subclass():
     """GuardVerdict inherits from Property[bool]."""
     assert issubclass(GuardVerdict, Property)

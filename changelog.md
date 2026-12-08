@@ -2,13 +2,29 @@
 ## Changelog - Agents7
 
 
+### v9.25.27 - 8th December 2026
+
+- Updated `src/agents7/agents/context_guard.py`: `GuardVerdict`'s
+  schema lists `reason` before `value`, so the guard model names a
+  reason before it decides. In 30 full replays of galanto's turn 3
+  (a man's goodbye), `deepseek-flash` rejected 6 first drafts
+  against 13 value first (about p = 0.08). Every rejection left in
+  both arms still names `IN_CHARACTER`. All 30 character breaks of
+  galanto's guard benchmark were still rejected.
+- Added `tests/test_context_guard.py`:
+  `test_guard_verdict_schema_puts_reason_before_value`.
+
+
 ### v9.25.26 - 8th December 2026
 
 - Fixed `src/agents7/agents/context_guard.py`: `GuardVerdict.value`
   now tells the guard model that true accepts, false rejects, and
   that `IN_CHARACTER` goes with true. With the inherited description
-  `deepseek-flash` rejected 12 of 20 correct goodbyes while naming
-  `IN_CHARACTER` as the reason; with it, 0 of 20. It still rejected
+  `deepseek-flash` rejected 12 of 20 calls on two correct goodbyes
+  while naming `IN_CHARACTER` as the reason; with it, 0 of 20. The
+  guard answers one input almost the same way every time, so those
+  20 calls are close to two data points: in full replays it still
+  rejected 13 of 30 first drafts (see v9.25.27). It still rejected
   all 30 character breaks from galanto's guard benchmark.
 - Added `tests/test_context_guard.py`:
   `test_guard_verdict_schema_says_which_value_accepts`.

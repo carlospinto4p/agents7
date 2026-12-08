@@ -9,6 +9,7 @@ optional corrected response.
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import Any
 
 from pydantic import Field
 
@@ -62,6 +63,30 @@ class GuardVerdict(Property[bool]):
             "reason."
         ),
     )
+
+    @classmethod
+    def model_json_schema(cls, *args: Any, **kwargs: Any) -> dict:
+        """The schema with `reason` before `value`.
+
+        A model writes the fields in schema order. `Property`
+        declares `value` first, so the guard decided before it
+        had named a reason. In 30 full replays of galanto's turn
+        3, a man's goodbye, `deepseek-flash` rejected 13 first
+        drafts value first and 6 reason first, with all 30
+        character breaks of galanto's guard benchmark still
+        rejected (8th December 2026). Pydantic keeps a parent's
+        field order, so the reorder happens here.
+
+        :return: The JSON schema, `reason` first.
+        """
+        schema = super().model_json_schema(*args, **kwargs)
+        props = schema["properties"]
+        first = ("reason", "value")
+        schema["properties"] = {
+            **{name: props[name] for name in first},
+            **{k: v for k, v in props.items() if k not in first},
+        }
+        return schema
 
 
 # Default AI/LLM vocabulary the guard flags as a character
