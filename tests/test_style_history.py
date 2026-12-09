@@ -285,6 +285,18 @@ def test_a_script_context_changes_the_fingerprint():
     )
 
 
+def test_a_typo_rate_changes_the_fingerprint():
+    """Typos are applied to the scored text, so they change numbers."""
+    plain = make_chatter()
+    typos = make_chatter(typo_rate=0.02)
+    assert fingerprint_run(contract(), plain) != fingerprint_run(
+        contract(), typos
+    )
+    assert configuration_key(contract(), plain) != configuration_key(
+        contract(), typos
+    )
+
+
 def test_a_script_without_context_keeps_its_stored_fingerprint():
     """The hash of a context-free script is what it always was."""
     agent = make_chatter()

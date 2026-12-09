@@ -2,6 +2,17 @@
 ## Changelog - Agents7
 
 
+### v9.26.1 - 10th December 2026
+
+- Fixed `src/agents7/eval/style_history.py`: `fingerprint_run` and
+  `configuration_key` include the chatter's `typo_rate` when it is
+  above zero. Typos are injected into the text the style rules score,
+  so runs with and without them must not share a band. A rate of zero
+  hashes as before, so every stored fingerprint still reproduces.
+- Added `tests/test_style_history.py`:
+  `test_a_typo_rate_changes_the_fingerprint`.
+
+
 ### v9.26.0 - 10th December 2026
 
 - Added `GuardVerdict.accepted` in `src/agents7/agents/context_guard.py`:

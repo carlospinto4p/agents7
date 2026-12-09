@@ -655,6 +655,11 @@ def _identity(
     # its own agent, and one with `prompt_variants` draws its own
     # texts, which would give every run a different fingerprint.
     agent_parts = [agent.system_prompt_identity]
+    # Typos are injected into the text the rules score, so a rate
+    # moves numbers. Appended only above zero, so every fingerprint
+    # stored before it was hashed still reproduces.
+    if agent.typo_rate > 0:
+        agent_parts.append(f"typo-rate|{agent.typo_rate}")
     guard = _guard_that_ran(agent, report)
     if guard is not None:
         agent_parts.append(f"guard|{guard.system_prompt_identity}")
