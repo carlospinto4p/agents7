@@ -556,7 +556,7 @@ class GuardedChatter(Chatter):
         self.guard_callback(
             GuardEvent(
                 attempt=attempt,
-                accepted=bool(verdict.value),
+                accepted=verdict.accepted,
                 reason=verdict.reason,
                 response_text=text,
                 fix=verdict.fix,
@@ -574,11 +574,11 @@ class GuardedChatter(Chatter):
 
         A ``None`` verdict means the guard output was
         unparseable; it passes only when ``guard_fail_open``
-        is True.
+        is True. Otherwise `GuardVerdict.accepted` decides.
         """
         if verdict is None:
             return self.guard_fail_open
-        return bool(verdict.value)
+        return verdict.accepted
 
     def _try_accept(
         self,

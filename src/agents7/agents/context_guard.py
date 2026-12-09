@@ -64,6 +64,23 @@ class GuardVerdict(Property[bool]):
         ),
     )
 
+    @property
+    def accepted(self) -> bool:
+        """Whether the reply passes.
+
+        True when `value` is, and also when `value` is false but
+        the reason is `IN_CHARACTER`. The reason is the guard's
+        judgement: on galanto's tenth read, `deepseek-flash` still
+        wrote `false` beside `IN_CHARACTER` on 6 of 30 correct first
+        drafts after v9.25.27, and every one was a reply that
+        needed no change. Rejecting them bought a regeneration and
+        a feedback line telling the chatter its reply was fine.
+        Decided by the operator on 10th December 2026.
+
+        :return: ``True`` if the reply passes.
+        """
+        return bool(self.value) or self.reason == GuardReason.IN_CHARACTER
+
     @classmethod
     def model_json_schema(cls, *args: Any, **kwargs: Any) -> dict:
         """The schema with `reason` before `value`.

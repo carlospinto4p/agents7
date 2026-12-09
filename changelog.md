@@ -2,6 +2,22 @@
 ## Changelog - Agents7
 
 
+### v9.26.0 - 10th December 2026
+
+- Added `GuardVerdict.accepted` in `src/agents7/agents/context_guard.py`:
+  true when `value` is true, and also when `value` is false but the
+  reason is `IN_CHARACTER`. After v9.25.27, `deepseek-flash` still
+  wrote that contradiction on 6 of 30 correct first drafts in
+  galanto's replays, each costing a regeneration.
+- Updated `src/agents7/agents/guarded.py`: `GuardedChatter` and its
+  `GuardEvent.accepted` use `GuardVerdict.accepted`.
+- Updated `docs/chatter.md`: the ContextGuard section says so.
+- Added tests:
+  - `tests/test_context_guard.py`: `test_guard_verdict_accepted`.
+  - `tests/test_guarded_chatter.py`:
+    `test_chat_reject_naming_in_character_is_accepted`.
+
+
 ### v9.25.27 - 8th December 2026
 
 - Updated `src/agents7/agents/context_guard.py`: `GuardVerdict`'s

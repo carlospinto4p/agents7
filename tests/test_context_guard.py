@@ -65,6 +65,21 @@ def test_guard_verdict_accepts_false_with_fix():
     assert v.fix == "I'm David, not an AI."
 
 
+@pytest.mark.parametrize(
+    ("value", "reason", "accepted"),
+    [
+        (True, GuardReason.IN_CHARACTER, True),
+        (False, GuardReason.IN_CHARACTER, True),
+        (False, GuardReason.OFF_TOPIC, False),
+        (False, GuardReason.BROKE_CHARACTER, False),
+    ],
+)
+def test_guard_verdict_accepted(value, reason, accepted):
+    """A verdict naming IN_CHARACTER passes whatever its value."""
+    verdict = GuardVerdict(value=value, reason=reason)
+    assert verdict.accepted is accepted
+
+
 def test_guard_verdict_no_not_applicable():
     """GuardVerdict does not have NOT_APPLICABLE."""
     assert GuardVerdict.NOT_APPLICABLE is False

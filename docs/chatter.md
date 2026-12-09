@@ -924,6 +924,11 @@ A `Detector` subclass that returns a `GuardVerdict`:
 | `reason` | `GuardReason` | `IN_CHARACTER`, `PROMPT_INJECTION`, `OFF_TOPIC`, `BROKE_CHARACTER` |
 | `fix` | `str \| None` | Suggested rewrite when rejected |
 
+`GuardedChatter` reads `GuardVerdict.accepted` rather than `value`:
+a verdict whose reason is `IN_CHARACTER` passes even when `value` is
+`False`, since some models write that contradiction on replies they
+judged fine.
+
 The guard's system prompt is auto-generated from a
 `persona_summary` (derived from the persona). It instructs
 the LLM to check for prompt injection, character breaks,

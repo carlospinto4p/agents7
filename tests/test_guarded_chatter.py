@@ -464,6 +464,27 @@ def test_derive_persona_summary_minimal():
 
 @patch.object(ContextGuard, "act")
 @patch.object(LLMEngine, "chat")
+def test_chat_reject_naming_in_character_is_accepted(mock_chat, mock_guard):
+    """A reject whose reason is IN_CHARACTER keeps the reply.
+
+    `deepseek-flash` wrote such verdicts on correct goodbyes in
+    galanto's tenth read, and each one cost a regeneration.
+    """
+    mock_chat.return_value = chat_response_dict("ah, pues nada. Suerte.")
+    mock_guard.return_value = guard_verdict_response(False, "IN_CHARACTER")
+    events: list[GuardEvent] = []
+
+    agent = make_guarded_chatter(guard_callback=events.append)
+    resp = agent.chat("que yo soy un tío eh")
+
+    assert resp.response == "ah, pues nada. Suerte."
+    assert mock_chat.call_count == 1
+    assert mock_guard.call_count == 1
+    assert [e.accepted for e in events] == [True]
+
+
+@patch.object(ContextGuard, "act")
+@patch.object(LLMEngine, "chat")
 def test_callback_on_accept(mock_chat, mock_guard):
     """Callback fires with accepted=True on first try."""
     mock_chat.return_value = chat_response_dict("Hola.")
