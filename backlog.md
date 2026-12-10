@@ -12,5 +12,10 @@
   and measure it on galanto's `scripts/man_cutoff_probe.py --guarded`
   (the guard rejected 28 drafts over ten replays on 8th December 2026,
   `data/man_cutoff/2026-12-08-205646-guarded/` in that repository).
-  Priority: MEDIUM. Effort: Small.
+  **Waiting for a case that produces rejections again** (owner, 10th
+  December 2026): on galanto v0.8.4 with agents7 v9.27.0 the probe gave
+  0 rejections in 400 guarded replays (galanto commit `2439daa`), so a
+  change could not be measured there. Pick this up when a read or probe
+  shows retries again; ship the change only with a measurement behind
+  it. Priority: MEDIUM. Effort: Small.
 
