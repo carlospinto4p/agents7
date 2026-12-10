@@ -770,6 +770,20 @@ def test_the_payload_groups_the_context_rows(tmp_path, recording):
     assert all("group" in row for row in rows)
 
 
+def test_an_unknown_version_shows_the_agent_name_alone(tmp_path, recording):
+    """A sample has no package, so no version: not "david vunknown"."""
+    save_recording(
+        replace(recording, agent_version="unknown"), tmp_path / "c.json"
+    )
+    (tmp_path / "read.yml").write_text(
+        "title: A read\nconversations:\n  - recording: c.json\n",
+        encoding="utf-8",
+    )
+    rows = read_payload(tmp_path / "read.yml")["conversations"][0]["context"]
+    agent = next(row for row in rows if row["label"] == "Agent")
+    assert agent["value"] == recording.agent
+
+
 def test_the_payload_lists_the_facts_one_by_one(tmp_path, recording):
     """Joined into one string, a renderer could only wrap them."""
     full = replace(

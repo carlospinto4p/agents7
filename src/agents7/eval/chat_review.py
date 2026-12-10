@@ -1483,7 +1483,12 @@ def _context_rows(rec: Recording) -> list[dict[str, Any]]:
         },
         {
             "label": "Agent",
-            "value": f"{rec.agent} v{rec.agent_version}",
+            # A sample has no package, so its version is "unknown".
+            "value": (
+                rec.agent
+                if rec.agent_version == "unknown"
+                else f"{rec.agent} v{rec.agent_version}"
+            ),
             "group": "run",
         },
     ]

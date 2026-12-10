@@ -2,6 +2,11 @@
 ## Changelog - Agents7
 
 
+### v9.27.3 - 10th December 2026
+
+- Fixed `eval/chat_review.py`: the Agent row of a read's Run block shows the name alone when the version is unknown (a sample), instead of `david vunknown`.
+
+
 ### v9.27.2 - 10th December 2026
 
 - Fixed `src/agents7/agents/parsing.py`: `ResponseParser` keeps the
