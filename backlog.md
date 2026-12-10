@@ -24,6 +24,19 @@
   `data/man_cutoff/2026-12-08-205646-guarded/` in that repository).
   Priority: MEDIUM. Effort: Small.
 
+### 2026.12.10 (found counting galanto's goodbye rejections)
+
+- [ ] **A guard verdict followed by extra text fails to parse, and the
+  reply ships unchecked.** Twice in 30 guarded replays on v9.26.1,
+  `deepseek-flash` returned a valid `GuardVerdict` JSON object and
+  then more lines after it, and `parsing.py` raised "Invalid JSON:
+  trailing characters at line 3 column 1", so `GuardedChatter`
+  passed the reply through without a verdict. Seen in galanto's
+  `data/man_cutoff/2026-12-10-001828-guarded/` and
+  `-001918-guarded/`. Decide whether the parser should take the first
+  complete JSON object and ignore what follows, and add a regression
+  test. Priority: MEDIUM. Effort: Small.
+
 ### 2026.11.07 (found while rewording the changelogs)
 
 - [ ] **`changelog/2026.md` holds the `### v8.1.0 - 5th September 2026`
