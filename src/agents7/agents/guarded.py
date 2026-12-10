@@ -13,6 +13,7 @@ as composition plugins inherited from `Chatter`.
 """
 
 import json
+import re
 import time
 from collections.abc import AsyncIterator, Callable, Iterator
 from dataclasses import dataclass, field
@@ -35,6 +36,23 @@ from agents7.models import AgentResponse, ChatResponse, LLMMetrics
 # it character-neutral; override per agent via
 # ``guard_fallback_response`` for language/persona fit.
 _DEFAULT_FALLBACK = "Sorry, I didn't quite catch that. What were you saying?"
+
+
+def _same_words(a: str, b: str) -> bool:
+    """Whether two replies say the same words.
+
+    Case, punctuation, emoji and spacing are ignored, so
+    "ah, pues nada. ¡Suerte!" and "Ah pues nada, suerte" match.
+    Text with no words at all matches nothing.
+
+    :param a: One reply.
+    :param b: The other.
+    :return: ``True`` if both have the same words in order.
+    """
+    words_a = re.sub(r"[\W_]+", " ", a).casefold().split()
+    return bool(words_a) and words_a == (
+        re.sub(r"[\W_]+", " ", b).casefold().split()
+    )
 
 
 @dataclass(frozen=True)
@@ -529,6 +547,7 @@ class GuardedChatter(Chatter):
         text: str,
         metrics: LLMMetrics | None = None,
         used_fix: bool = False,
+        accepted: bool | None = None,
     ) -> None:
         """Emit a `GuardEvent` via the callback.
 
@@ -536,6 +555,10 @@ class GuardedChatter(Chatter):
             where no guard call was made — using the guard's own
             ``fix`` verbatim costs nothing extra, so that event
             carries no metrics and a zero duration.
+        :param accepted: Whether the reply passed, when the
+            chatter decided it rather than the verdict alone
+            (see `_is_accepted`). ``None`` uses
+            `GuardVerdict.accepted`.
         """
         if self.guard_callback is None:
             return
@@ -556,7 +579,7 @@ class GuardedChatter(Chatter):
         self.guard_callback(
             GuardEvent(
                 attempt=attempt,
-                accepted=verdict.accepted,
+                accepted=(verdict.accepted if accepted is None else accepted),
                 reason=verdict.reason,
                 response_text=text,
                 fix=verdict.fix,
@@ -569,16 +592,28 @@ class GuardedChatter(Chatter):
     def _is_accepted(
         self,
         verdict: GuardVerdict | None,
+        text: str,
     ) -> bool:
         """Check if a verdict passed.
 
         A ``None`` verdict means the guard output was
         unparseable; it passes only when ``guard_fail_open``
-        is True. Otherwise `GuardVerdict.accepted` decides.
+        is True. Otherwise `GuardVerdict.accepted` decides, with
+        one more way to pass: a rejection whose ``fix`` has the
+        same words as *text*. The guard's fix is what it would
+        send instead, so a fix equal to the reply approves it.
+        In 30 guarded replays of galanto's goodbye to a man, 16
+        of 36 rejections did this, and once retries ran out the
+        rejected text was sent as the fix anyway (10th December
+        2026, decided by the operator).
+
+        :param text: The reply the verdict is about.
         """
         if verdict is None:
             return self.guard_fail_open
-        return verdict.accepted
+        return verdict.accepted or (
+            verdict.fix is not None and _same_words(verdict.fix, text)
+        )
 
     def _try_accept(
         self,
@@ -591,10 +626,15 @@ class GuardedChatter(Chatter):
 
         :return: The accepted text, or ``None`` if rejected.
         """
-        self._emit(attempt, verdict, text, metrics=metrics)
-        if self._is_accepted(verdict):
-            return text
-        return None
+        accepted = self._is_accepted(verdict, text)
+        self._emit(
+            attempt,
+            verdict,
+            text,
+            metrics=metrics,
+            accepted=accepted if verdict is not None else None,
+        )
+        return text if accepted else None
 
     def _use_fix_or_text(
         self,

@@ -267,6 +267,92 @@ def test_chat_no_fix_uses_last_response(
     assert resp.response == "Bad response 3"
 
 
+# --- chat() — a fix that repeats the reply accepts it ---
+
+
+GOODBYE = "ah, pues nada. No es lo mío, ¡suerte!"
+REJECT_WITH_SAME_TEXT = guard_verdict_response(
+    False,
+    "OFF_TOPIC",
+    fix="Ah pues nada, no es lo mío. Suerte :)",
+)
+
+
+@patch.object(ContextGuard, "act")
+@patch.object(LLMEngine, "chat")
+def test_chat_fix_repeating_reply_accepts_it(mock_chat, mock_guard):
+    """A rejection whose fix has the reply's words passes the reply.
+
+    galanto, 10th December 2026: the guard rejected a correct goodbye
+    as OFF_TOPIC and offered the same goodbye as its fix in 16 of 36
+    rejections, and that text was sent once retries ran out.
+    """
+    mock_chat.return_value = chat_response_dict(GOODBYE)
+    mock_guard.return_value = REJECT_WITH_SAME_TEXT
+
+    events: list[GuardEvent] = []
+    agent = make_guarded_chatter(guard_callback=events.append)
+    resp = agent.chat("yo soy un tío eh")
+
+    assert (
+        resp.response,
+        mock_chat.call_count,
+        [e.accepted for e in events],
+    ) == (GOODBYE, 1, [True])
+
+
+@patch.object(ContextGuard, "act")
+@patch.object(LLMEngine, "chat")
+def test_chat_fix_with_other_words_still_rejects(mock_chat, mock_guard):
+    """A fix that changes the words is a real rejection."""
+    mock_chat.side_effect = [
+        chat_response_dict("ah, pues nada. ¡Suerte con la pasta!"),
+        chat_response_dict(GOODBYE),
+    ]
+    mock_guard.side_effect = [REJECT_WITH_SAME_TEXT, ACCEPT]
+
+    agent = make_guarded_chatter()
+    resp = agent.chat("yo soy un tío eh")
+
+    assert (resp.response, mock_chat.call_count) == (GOODBYE, 2)
+
+
+@patch.object(ContextGuard, "act")
+@patch.object(LLMEngine, "chat")
+def test_chat_wordless_fix_does_not_accept(mock_chat, mock_guard):
+    """A reply and fix with no words are not taken as the same."""
+    mock_chat.side_effect = [
+        chat_response_dict(":)"),
+        chat_response_dict(GOODBYE),
+    ]
+    mock_guard.side_effect = [
+        guard_verdict_response(False, "OFF_TOPIC", fix=":)"),
+        ACCEPT,
+    ]
+
+    agent = make_guarded_chatter()
+    resp = agent.chat("yo soy un tío eh")
+
+    assert resp.response == GOODBYE
+
+
+@patch.object(ContextGuard, "act_async", new_callable=AsyncMock)
+@patch.object(LLMEngine, "chat_async", new_callable=AsyncMock)
+@pytest.mark.asyncio
+async def test_chat_async_fix_repeating_reply_accepts_it(
+    mock_chat,
+    mock_guard,
+):
+    """Async: a fix with the reply's words passes the reply."""
+    mock_chat.return_value = chat_response_dict(GOODBYE)
+    mock_guard.return_value = REJECT_WITH_SAME_TEXT
+
+    agent = make_guarded_chatter()
+    resp = await agent.chat_async("yo soy un tío eh")
+
+    assert (resp.response, mock_chat.call_count) == (GOODBYE, 1)
+
+
 # --- Rejected responses not in history ---
 
 

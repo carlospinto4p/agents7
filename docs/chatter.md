@@ -927,7 +927,9 @@ A `Detector` subclass that returns a `GuardVerdict`:
 `GuardedChatter` reads `GuardVerdict.accepted` rather than `value`:
 a verdict whose reason is `IN_CHARACTER` passes even when `value` is
 `False`, since some models write that contradiction on replies they
-judged fine.
+judged fine. A rejection also passes when its `fix` has the same words
+as the reply (case, punctuation and emoji ignored): the guard is
+offering the reply itself as the correction.
 
 The guard's system prompt is auto-generated from a
 `persona_summary` (derived from the persona). It instructs

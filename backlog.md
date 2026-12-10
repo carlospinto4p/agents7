@@ -2,16 +2,6 @@
 
 ### 2026.12.08 (found in galanto's tenth read)
 
-- [ ] **A guarded reply can ship the very text the guard rejected.**
-  `GuardedChatter._use_fix_or_text` in `src/agents7/agents/guarded.py`
-  returns the last verdict's `fix` once retries run out, without
-  checking it differs from the rejected reply. In galanto's
-  `docs/reads/2026-12-08/andrea.json`, turn 3, the guard rejected four
-  replies, offered the right line as its fix three times, and on the
-  last check returned the rejected reply word for word as its fix;
-  that is what was sent. Decide what to send when the last fix equals
-  the rejected text (an earlier fix, or treat it as no fix), and add a
-  regression test. Priority: MEDIUM. Effort: Small.
 - [ ] **A guard retry is told why, never what.** `_add_feedback` in
   `src/agents7/agents/guarded.py` sends the regeneration only the
   rejection reason; the guard's `fix` reaches the chatter only in the

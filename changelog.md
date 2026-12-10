@@ -2,6 +2,22 @@
 ## Changelog - Agents7
 
 
+### v9.27.0 - 10th December 2026
+
+- Updated `src/agents7/agents/guarded.py`: `GuardedChatter` passes a
+  reply the guard rejected when the verdict's `fix` has the same words
+  as the reply, ignoring case, punctuation and emoji, and its
+  `GuardEvent` says accepted. In 30 guarded replays of galanto's
+  goodbye to a man, 16 of 36 rejections offered the rejected goodbye
+  as the fix, and once retries ran out that same text was sent.
+- Updated `docs/chatter.md`: the ContextGuard section says so.
+- Added `tests/test_guarded_chatter.py`:
+  - `test_chat_fix_repeating_reply_accepts_it`.
+  - `test_chat_fix_with_other_words_still_rejects`.
+  - `test_chat_wordless_fix_does_not_accept`.
+  - `test_chat_async_fix_repeating_reply_accepts_it`.
+
+
 ### v9.26.1 - 10th December 2026
 
 - Fixed `src/agents7/eval/style_history.py`: `fingerprint_run` and
