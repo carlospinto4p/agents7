@@ -2,6 +2,11 @@
 ## Changelog - Agents7
 
 
+### v9.27.1 - 10th December 2026
+
+- Rotated changelog: archived 6 entries to `changelog/2026.md`.
+
+
 ### v9.27.0 - 10th December 2026
 
 - Updated `src/agents7/agents/guarded.py`: `GuardedChatter` passes a
@@ -305,60 +310,3 @@
 - Fixed `.pre-commit-scripts/check_changelog_headers.sh`: it read a
   changelog deleted whole as destroyed headers, which blocked the
   move above. It now leaves deleted files out (`--diff-filter=d`).
-
-
-### v9.25.1 - 7th October 2026
-
-- Rotated changelog: archived 2 entries to `changelog/2026.md`.
-
-
-### v9.25.0 - 4th October 2026
-
-- Updated `eval.chat_review.read_payload`: each row of a
-  conversation's `context` names its `group` (`run`, `context`,
-  `memory` or `variants`), and the `Knew already` row carries its
-  facts one by one as `items`. `label` and `value` are unchanged, so
-  the generated page renders as before.
-
-
-### v9.24.1 - 4th October 2026
-
-- Rotated changelog: archived 7 entries to `changelog/2026.md`.
-
-
-### v9.24.0 - 2nd October 2026
-
-- Added `agents.context.spanish_weekday()`: the day of the week in
-  Spanish from the local clock, for a `context_params` `callable`.
-  Exported from `agents7.agents`.
-
-
-### v9.23.1 - 2nd October 2026
-
-- Fixed values supplied through `set_context` not reaching a guarded
-  conversation. Found when a read ran every conversation on the
-  default nicknames:
-  - `BaseAgent.with_overrides`: the copy keeps the supplied context.
-    A bare `dataclasses.replace` still drops it.
-  - `eval.chat_review.ConversationRecorder`: copies the agent with
-    `with_overrides`, so the agent that talks is the one the caller
-    configured.
-  - `GuardedSceneChatter`: the scene was resolved into the guard when
-    the agent was built, so the guard judged every reply against the
-    defaults. `guard` now keeps `context_params` and
-    `prompt_variants` names as placeholders, and
-    `GuardedChatter.current_guard()` fills them per reply.
-- A guarded style-history key for an agent whose scene names a context
-  param moves once: the guard's identity no longer carries the time
-  of day the agent was built at.
-- Added 9 tests in `tests/test_context_params.py`,
-  `tests/test_chat_review.py` and `tests/test_guarded_scene.py`.
-- Updated `README.md`: copying an agent that has context, and
-  `current_guard()`.
-
-
-### v9.23.0 - 2nd October 2026
-
-- Added `when_prompt_matches` to `eval.style.forbidden_pattern`: the
-  rule applies only to replies whose prompt matches the given
-  regular expression, and is not applicable elsewhere.
