@@ -9,9 +9,10 @@
 #
 # A header *removal* is legitimate only when the same version is
 # re-added elsewhere in the same commit (rotation into
-# `changelog/YYYY.md`, or a header reformat/typo-fix). So the check
-# fails only when a version's header is removed and *not* re-added
-# anywhere in the staged changelog diff.
+# `changelog/YYYY.md`, or a header reformat/typo-fix), or is still a
+# header in the staged changelogs (one copy of a doubled entry
+# removed). So the check fails only when a version's header is
+# removed and appears in no staged changelog afterwards.
 #
 # Pure bash + git/grep — no Python — so it drops into any repo (Rust,
 # Kotlin, Svelte, …) without pulling in a language runtime.
@@ -47,7 +48,15 @@ extract() {
 removed="$(extract '-')"
 added="$(extract '+')"
 
-# Versions whose header was removed but never re-added.
+# Headers still in the staged changelogs. Removing one copy of an
+# entry that appears twice leaves its header in place, so nothing is
+# destroyed.
+staged="$(git grep --cached -h -E '^### +v[0-9]+\.[0-9]+\.[0-9]+' \
+  -- '*changelog.md' '*changelog/*.md' \
+  | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -u)"
+added="$(printf '%s\n%s\n' "$added" "$staged")"
+
+# Versions whose header was removed and is in no staged changelog.
 destroyed=""
 while IFS= read -r v; do
   [ -n "$v" ] || continue
