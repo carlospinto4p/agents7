@@ -103,6 +103,28 @@ def test_fix_whitespace_stripped():
     assert ResponseParser._fix_malformed_json(raw) == '{"value": "ok"}'
 
 
+def test_fix_drops_text_after_complete_object():
+    """Text after a complete JSON object is dropped."""
+    raw = '{"value": "ok"}\n\nThe reply stays in character.'
+    assert ResponseParser._fix_malformed_json(raw) == '{"value": "ok"}'
+
+
+def test_fix_drops_second_object():
+    """Only the first of two JSON objects is kept."""
+    raw = '{"value": "first"}\n{"value": "second"}'
+    assert ResponseParser._fix_malformed_json(raw) == '{"value": "first"}'
+
+
+def test_parse_object_followed_by_text():
+    """parse() accepts a valid object followed by extra lines.
+
+    `deepseek-flash` did this twice in 30 guarded replays on
+    10th December 2026, and the verdict was lost.
+    """
+    result = make_parser().parse('{"value": "ok"}\nExtra note.\nMore.')
+    assert result.value == "ok"
+
+
 def test_parse_strips_backtick_block():
     """parse() handles backtick-wrapped JSON end-to-end."""
     result = make_parser().parse('```json\n{"value": "clean"}\n```')

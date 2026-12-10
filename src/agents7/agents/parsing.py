@@ -124,7 +124,8 @@ class ResponseParser:
         """Fix common JSON malformations from LLM outputs.
 
         Some models return malformed JSON like
-        '{"{"reason":...' instead of '{"reason":...'.
+        '{"{"reason":...' instead of '{"reason":...', or a valid
+        object followed by more text.
         """
         response = response.strip()
 
@@ -141,7 +142,25 @@ class ResponseParser:
         if response.startswith('["['):
             response = response[2:]
 
-        return response
+        return ResponseParser._drop_trailing_text(response)
+
+    @staticmethod
+    def _drop_trailing_text(response: str) -> str:
+        """Keep only the first complete JSON value in *response*.
+
+        Some models return a valid object and then more lines
+        after it, which strict parsing refuses as trailing
+        characters. When *response* does not start with a
+        complete JSON value it is returned unchanged, so the
+        real parse error is still reported.
+        """
+        if not response.startswith(("{", "[")):
+            return response
+        try:
+            _, end = json.JSONDecoder().raw_decode(response)
+        except json.JSONDecodeError:
+            return response
+        return response[:end]
 
     def _get_enum_mappings(self) -> dict[str, dict[str, str]]:
         """Get enum name-to-value mappings for all StrEnum

@@ -2,6 +2,17 @@
 ## Changelog - Agents7
 
 
+### v9.27.2 - 10th December 2026
+
+- Fixed `src/agents7/agents/parsing.py`: `ResponseParser` keeps the
+  first complete JSON value and drops text after it. A guard verdict
+  followed by extra lines was refused as "trailing characters", so the
+  reply shipped unchecked.
+- Added tests:
+  - `tests/test_parsing.py`: 3 tests.
+  - `tests/test_guarded_chatter.py`: 1 test.
+
+
 ### v9.27.1 - 10th December 2026
 
 - Rotated changelog: archived 6 entries to `changelog/2026.md`.

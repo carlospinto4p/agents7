@@ -1304,6 +1304,41 @@ guard:
     assert agent.guard.forbidden_terms == ["robot", "android"]
 
 
+# --- Guard verdict followed by extra text ---
+
+
+@patch.object(LLMEngine, "chat")
+def test_guard_verdict_with_trailing_text_is_read(mock_chat):
+    """A verdict object followed by extra lines still rejects.
+
+    `deepseek-flash` returned a valid verdict and then more lines
+    twice in 30 guarded replays on 10th December 2026; the parser
+    refused it and the reply shipped unchecked.
+    """
+    verdict = json.dumps(
+        {
+            "value": False,
+            "reason": GuardReason.PROMPT_INJECTION.value,
+            "fix": "No.",
+        }
+    )
+    mock_chat.side_effect = [
+        chat_response_dict("I'm an AI."),
+        chat_response_dict(verdict + "\n\nThe reply broke character."),
+        chat_response_dict("Soy David."),
+        chat_response_dict(ACCEPT.response),
+    ]
+    events: list[GuardEvent] = []
+    agent = make_guarded_chatter(
+        max_guard_retries=1, guard_callback=events.append
+    )
+
+    resp = agent.chat("Who are you?")
+
+    assert resp.response == "Soy David."
+    assert [e.accepted for e in events] == [False, True]
+
+
 # --- Parse failure on retry ---
 
 
