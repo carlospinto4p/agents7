@@ -57,3 +57,13 @@ repos:
         # Only files pre-commit classifies as text — real binaries (images,
         # fonts) legitimately contain NUL and must not be flagged.
         types: [text]
+  - repo: local
+    hooks:
+      # Refuses a version bump that leaves uv.lock's own version line
+      # behind. It never writes the lock: `--fix` does, run by hand.
+      - id: check-lock-version
+        name: uv.lock records the project version
+        entry: python .pre-commit-scripts/check_lock_version.py
+        language: system
+        pass_filenames: false
+        files: '^(pyproject\.toml|uv\.lock)$'

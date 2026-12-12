@@ -2,6 +2,14 @@
 ## Changelog - Agents7
 
 
+### v9.28.1 - 12th December 2026
+
+- Added `.pre-commit-scripts/check_lock_version.py` and its
+  `check-lock-version` hook in `.pre-commit-config.yaml`: a commit is
+  refused when the staged `uv.lock` records a different version for
+  agents7 than `pyproject.toml`.
+
+
 ### v9.28.0 - 12th December 2026
 
 - Updated `src/agents7/agents/`: `from_yaml` on `Chatter`, `GuardedChatter`
