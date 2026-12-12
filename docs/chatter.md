@@ -451,6 +451,31 @@ bob   = Chatter(..., memory=memory, conversation_id="bob")
 
 Each conversation has its own independent history.
 
+### Rebuilding a chatter for every request
+
+A web backend that runs on short-lived workers (AWS Lambda, for
+one) cannot keep a chatter in memory between requests. Build it
+again on each one from the same config, and give it the
+conversation's history through `from_yaml`'s keyword overrides:
+
+```python
+chatter = Chatter.from_yaml(
+    "config.yml",
+    memory=my_database_backend,   # any MemoryBackend
+    conversation_id=session_id,
+    facts=my_bucket_fact_store,   # any FactStore
+    call_logger=None,
+)
+```
+
+Any keyword replaces the matching constructor setting, on
+`Chatter`, `GuardedChatter` and `GuardedSceneChatter` alike.
+For `memory`, `facts` and `call_logger`, the store the config
+declares is never built, so a packaged agent whose folders are
+read-only still runs. A `facts` override replaces only where
+facts are kept: the extractor and banned phrases still come from
+the config.
+
 
 ## Character facts
 

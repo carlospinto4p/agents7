@@ -395,8 +395,23 @@ class Chatter(BaseAgent):
         self._set_attr("_trace_id", generate_trace_id())
 
     @classmethod
-    def from_yaml(cls, file_path: str) -> "Chatter":
+    def from_yaml(cls, file_path: str, **overrides: Any) -> "Chatter":
         """Create a Chatter from a YAML configuration file.
+
+        Keyword *overrides* replace the matching constructor
+        settings. Passing ``memory``, ``facts`` or
+        ``call_logger`` also means the store the config declares
+        is never built — the way to run a packaged agent where
+        its folders cannot be written, such as a web backend
+        that keeps each conversation in its own database and
+        rebuilds the chatter for every turn::
+
+            chatter = Chatter.from_yaml(
+                "config.yml",
+                memory=my_backend,
+                conversation_id=session_id,
+                call_logger=None,
+            )
 
         :param file_path: Path to the YAML file. Schema:
             ```yaml
@@ -453,9 +468,11 @@ class Chatter(BaseAgent):
             When a ``persona`` (and optionally ``scene``) section
             is present, ``system_prompt`` is auto-generated and
             need not be provided.
+        :param overrides: Constructor settings to use instead of
+            the configured ones.
         :return: A configured Chatter instance.
         """
-        config = load_chatter_yaml_settings(file_path)
+        config = load_chatter_yaml_settings(file_path, overrides)
         return Chatter(**config)
 
     def act(

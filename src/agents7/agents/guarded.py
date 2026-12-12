@@ -269,6 +269,7 @@ class GuardedChatter(Chatter):
     def from_yaml(
         cls,
         file_path: str,
+        **overrides: Any,
     ) -> "GuardedChatter":
         """Create from a YAML configuration file.
 
@@ -293,13 +294,16 @@ class GuardedChatter(Chatter):
             guard_context_turns: 3
 
         :param file_path: Path to the YAML file.
+        :param overrides: Constructor settings to use instead of
+            the configured ones, as `Chatter.from_yaml` takes
+            them.
         :return: A GuardedChatter instance.
         """
         from agents7.agents.config_loader import (
             load_guarded_yaml_settings,
         )
 
-        return load_guarded_yaml_settings(file_path)
+        return load_guarded_yaml_settings(file_path, overrides)
 
     def describe(self) -> str:
         """Human-readable summary of the agent.

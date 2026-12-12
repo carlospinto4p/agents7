@@ -2,6 +2,17 @@
 ## Changelog - Agents7
 
 
+### v9.28.0 - 12th December 2026
+
+- Updated `src/agents7/agents/`: `from_yaml` on `Chatter`, `GuardedChatter`
+  and `GuardedSceneChatter` takes keyword overrides for any constructor
+  setting. A `memory`, `facts` or `call_logger` override stops the store
+  the config declares from being built, so a packaged agent runs where
+  its folders are read-only, rebuilt for every request.
+- Added `tests/test_from_yaml_overrides.py`: 24 tests.
+- Updated `docs/chatter.md`: "Rebuilding a chatter for every request".
+
+
 ### v9.27.3 - 10th December 2026
 
 - Fixed `eval/chat_review.py`: the Agent row of a read's Run block shows the name alone when the version is unknown (a sample), instead of `david vunknown`.

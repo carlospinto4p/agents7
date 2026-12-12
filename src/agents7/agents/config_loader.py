@@ -96,7 +96,12 @@ def _resolve_store_path(path: str, file_path: str) -> str:
     return os.path.normpath(os.path.join(config_dir, path))
 
 
-def _maybe_add_memory(source: dict, target: dict, file_path: str) -> None:
+def _maybe_add_memory(
+    source: dict,
+    target: dict,
+    file_path: str,
+    overrides: dict[str, Any] | None = None,
+) -> None:
     """Attach a memory backend to *target* if configured.
 
     Reads the optional ``memory`` section from *source* and,
@@ -108,7 +113,11 @@ def _maybe_add_memory(source: dict, target: dict, file_path: str) -> None:
     :param target: Result/config dict to populate in place.
     :param file_path: Path to the YAML file, which a relative
         ``path`` is resolved against.
+    :param overrides: The caller's `from_yaml` overrides. When
+        they carry ``memory``, the declared backend is not built.
     """
+    if overrides and "memory" in overrides:
+        return
     memory_settings = source.get("memory")
     if not memory_settings:
         return
@@ -124,7 +133,12 @@ def _maybe_add_memory(source: dict, target: dict, file_path: str) -> None:
     )
 
 
-def _maybe_add_facts(source: dict, target: dict, file_path: str) -> None:
+def _maybe_add_facts(
+    source: dict,
+    target: dict,
+    file_path: str,
+    overrides: dict[str, Any] | None = None,
+) -> None:
     """Attach a character fact store to *target* if configured.
 
     Reads the optional ``character_facts`` section from
@@ -155,15 +169,21 @@ def _maybe_add_facts(source: dict, target: dict, file_path: str) -> None:
     :param target: Result/config dict to populate in place.
     :param file_path: Path to the YAML file, which a relative
         ``path`` is resolved against.
+    :param overrides: The caller's `from_yaml` overrides. When
+        they carry ``facts``, the declared JSON store is not
+        built; the extractor and banned phrases still come from
+        the config, since they say how facts are made, not
+        where they are kept.
     """
     settings = source.get("character_facts")
     if not settings:
         return
     from agents7.agents.facts import FactExtractor, JsonFileFactStore
 
-    target["facts"] = JsonFileFactStore(
-        _resolve_store_path(settings.get("path", "facts/"), file_path)
-    )
+    if not (overrides and "facts" in overrides):
+        target["facts"] = JsonFileFactStore(
+            _resolve_store_path(settings.get("path", "facts/"), file_path)
+        )
     if character_id := settings.get("character_id"):
         target["character_id"] = str(character_id)
     if banned := settings.get("banned_phrases"):
@@ -949,7 +969,10 @@ def validate_chatter_yaml_config(
 
 
 def _maybe_add_call_logger(
-    config: dict, result: dict, file_path: str
+    config: dict,
+    result: dict,
+    file_path: str,
+    overrides: dict[str, Any] | None = None,
 ) -> None:
     """Attach a call-log sink to *result* if one is configured.
 
@@ -970,8 +993,13 @@ def _maybe_add_call_logger(
     :param result: The kwargs dict to add the callable to.
     :param file_path: Path to the YAML file, which a relative
         ``path`` is resolved against.
+    :param overrides: The caller's `from_yaml` overrides. When
+        they carry ``call_logger``, the declared sink is not
+        built.
     :raises AgentConfigurationError: If both keys are declared.
     """
+    if overrides and "call_logger" in overrides:
+        return
     logger_path = config.get("call_logger")
     declared = "call_log" in config
     if logger_path and declared:
@@ -1012,7 +1040,9 @@ def _maybe_add_call_logger(
     )
 
 
-def load_chatter_yaml_settings(file_path: str) -> dict:
+def load_chatter_yaml_settings(
+    file_path: str, overrides: dict[str, Any] | None = None
+) -> dict:
     """Load Chatter agent settings from a YAML file.
 
     :param file_path: The path to the YAML file. Schema:
@@ -1077,6 +1107,11 @@ def load_chatter_yaml_settings(file_path: str) -> dict:
         whatever this file says — rather than one replacing the
         other. Every other key is a plain deep merge with this
         file winning. Paths are relative to this file.
+    :param overrides: Constructor settings that replace the
+        configured ones, as `Chatter.from_yaml` takes them. A
+        ``memory``, ``facts`` or ``call_logger`` override also
+        stops the store the config declares from being built,
+        so a path the process cannot write to is never opened.
     :return: Configuration dictionary for Chatter.
     """
     config = _resolve_inheritance(file_path)
@@ -1115,11 +1150,12 @@ def load_chatter_yaml_settings(file_path: str) -> dict:
             result["extra_instructions"] = str(extra).strip()
 
     cast_optional_fields(config, result, _CHATTER_OPTIONAL_FIELDS)
-    _maybe_add_call_logger(config, result, file_path)
+    _maybe_add_call_logger(config, result, file_path, overrides)
     if end_condition_path := config.get("end_condition"):
         result["end_condition"] = import_from_path(end_condition_path)
-    _maybe_add_memory(config, result, file_path)
-    _maybe_add_facts(config, result, file_path)
+    _maybe_add_memory(config, result, file_path, overrides)
+    _maybe_add_facts(config, result, file_path, overrides)
+    result.update(overrides or {})
 
     return result
 
@@ -1229,13 +1265,17 @@ def _build_guard(
     return ContextGuard(**guard_kwargs)
 
 
-def load_guarded_yaml_settings(file_path: str) -> Any:
+def load_guarded_yaml_settings(
+    file_path: str, overrides: dict[str, Any] | None = None
+) -> Any:
     """Load a `GuardedChatter` from a YAML file.
 
     Consolidates all YAML parsing, validation, guard
     construction, and optional-field casting in one place.
 
     :param file_path: Path to the YAML configuration file.
+    :param overrides: Constructor settings that replace the
+        configured ones; see `load_chatter_yaml_settings`.
     :return: A `GuardedChatter` instance.
     """
     from agents7.agents.guarded import GuardedChatter
@@ -1258,9 +1298,10 @@ def load_guarded_yaml_settings(file_path: str) -> Any:
         "prompt_variants": parse_prompt_variants(raw, file_path),
     }
     cast_optional_fields(raw, config, _GUARDED_OPTIONAL_FIELDS)
-    _maybe_add_call_logger(raw, config, file_path)
-    _maybe_add_memory(raw, config, file_path)
-    _maybe_add_facts(raw, config, file_path)
+    _maybe_add_call_logger(raw, config, file_path, overrides)
+    _maybe_add_memory(raw, config, file_path, overrides)
+    _maybe_add_facts(raw, config, file_path, overrides)
+    config.update(overrides or {})
 
     return GuardedChatter(**config)
 
@@ -1296,13 +1337,17 @@ def load_tool_agent_yaml_settings(file_path: str) -> dict:
     return result
 
 
-def load_guarded_scene_yaml_settings(file_path: str) -> Any:
+def load_guarded_scene_yaml_settings(
+    file_path: str, overrides: dict[str, Any] | None = None
+) -> Any:
     """Load a `GuardedSceneChatter` from a YAML file.
 
     Mirrors `load_guarded_yaml_settings` but also reads the
     ``scene`` section and returns a `GuardedSceneChatter`.
 
     :param file_path: Path to the YAML configuration file.
+    :param overrides: Constructor settings that replace the
+        configured ones; see `load_chatter_yaml_settings`.
     :return: A `GuardedSceneChatter` instance.
     """
     from agents7.agents.guarded_scene import GuardedSceneChatter
@@ -1327,8 +1372,9 @@ def load_guarded_scene_yaml_settings(file_path: str) -> Any:
         "prompt_variants": parse_prompt_variants(raw, file_path),
     }
     cast_optional_fields(raw, config, _GUARDED_OPTIONAL_FIELDS)
-    _maybe_add_call_logger(raw, config, file_path)
-    _maybe_add_memory(raw, config, file_path)
-    _maybe_add_facts(raw, config, file_path)
+    _maybe_add_call_logger(raw, config, file_path, overrides)
+    _maybe_add_memory(raw, config, file_path, overrides)
+    _maybe_add_facts(raw, config, file_path, overrides)
+    config.update(overrides or {})
 
     return GuardedSceneChatter(**config)

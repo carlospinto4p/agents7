@@ -8,6 +8,7 @@ while staying in character within the scene.
 """
 
 from dataclasses import dataclass, field, replace
+from typing import Any
 
 from agents7.agents.context_guard import _PLACEHOLDER, ContextGuard
 from agents7.agents.guarded import GuardedChatter
@@ -106,17 +107,22 @@ class GuardedSceneChatter(GuardedChatter):
         return resolved
 
     @classmethod
-    def from_yaml(cls, file_path: str) -> "GuardedSceneChatter":
+    def from_yaml(
+        cls, file_path: str, **overrides: Any
+    ) -> "GuardedSceneChatter":
         """Create from a YAML configuration file.
 
         Extends the `GuardedChatter` YAML schema with a
         ``scene`` section.
 
         :param file_path: Path to the YAML file.
+        :param overrides: Constructor settings to use instead of
+            the configured ones, as `Chatter.from_yaml` takes
+            them.
         :return: A `GuardedSceneChatter` instance.
         """
         from agents7.agents.config_loader import (
             load_guarded_scene_yaml_settings,
         )
 
-        return load_guarded_scene_yaml_settings(file_path)
+        return load_guarded_scene_yaml_settings(file_path, overrides)
