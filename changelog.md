@@ -2,6 +2,14 @@
 ## Changelog - Agents7
 
 
+### v9.28.7 - 13th December 2026
+
+- Updated the changelog pre-commit guards:
+  - `.pre-commit-scripts/check_version_changelog.sh`: also checks a
+    version bump in the root `CMakeLists.txt`.
+  - `scripts/changelog-add.sh`: updated to the current version.
+
+
 ### v9.28.6 - 13th December 2026
 
 - Moved the unit tests from `tests/` to `tests/unit/`, so the shared

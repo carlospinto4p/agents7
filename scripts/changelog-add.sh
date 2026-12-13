@@ -2,7 +2,8 @@
 # Prepend a new version entry to changelog.md SAFELY — the mechanical fix for
 # the recurring "overwrite-prepend" mistake (a hand-edit that replaces the top
 # `### vX.Y.Z` header instead of inserting above it, orphaning that version's
-# bullets under the new entry; see .pre-commit-scripts/check_changelog_headers.sh).
+# bullets under the new entry; see .pre-commit-scripts/check_changelog_headers.sh
+# and .claude/rules/changelog-entries.md).
 #
 # It NEVER edits an existing header: the new block is spliced in immediately
 # BEFORE the first `### vX.Y.Z` line, so every prior header is only shifted down.
@@ -38,10 +39,12 @@
 #
 # NOTE: this always writes a "### vX.Y.Z - date" header — it is built for
 # version-numbered changelogs. A changelog that has moved to plain-date
-# headers with no version number at all will still get a versioned header
-# spliced in at the now-correct top position, which won't match the
-# surrounding entries' format. For a changelog like that, hand-edit
-# instead, anchoring the edit on the title line.
+# headers with no version number at all (e.g. shakespeare's, for recent
+# entries) will still get a versioned header spliced in at the now-correct
+# top position, which won't match the surrounding entries' format. For a
+# changelog like that, hand-edit instead — see the "If the script isn't
+# present, or you must hand-edit anyway" section of the global
+# changelog-entries.md rule, anchoring the edit on the title line.
 set -euo pipefail
 
 file="changelog.md"
@@ -50,7 +53,7 @@ args=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -f|--file) file="$2"; file_explicit=1; shift 2 ;;
-    -h|--help) sed -n '2,44p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,47p' "$0"; exit 0 ;;
     -*) echo "Unknown option: $1" >&2; exit 2 ;;
     *) args+=("$1"); shift ;;
   esac
@@ -86,9 +89,9 @@ fi
 # Guard against the "wrong repo" footgun: when -f/--file was NOT passed
 # explicitly, the default './changelog.md' is CWD-relative, so invoking the
 # script by its own absolute path from a different repo's shell silently
-# targets that other repo's changelog (this has happened: an entry for one
-# project landed in another project's changelog). Cross-check: the
-# changelog's directory must
+# targets that other repo's changelog (see .claude/rules/changelog-entries.md
+# — this bit programme itself on 2026-07-23, writing a reignhood entry into
+# programme's own changelog.md). Cross-check: the changelog's directory must
 # hold a manifest whose version already equals <version> — the normal
 # workflow bumps the manifest before adding the changelog entry, so this
 # holds whenever the script targets the intended repo.
@@ -143,8 +146,8 @@ fi
 # touched. If there is no header yet, append after the whole file.
 #
 # Matching only "### v..." (or bare "### 0.1.2") missed changelogs that don't
-# head entries with a version at all — e.g. one that moved to plain
-# "### <date>" headers with no version number for its recent entries.
+# head entries with a version at all — e.g. shakespeare's, which moved to
+# plain "### <date>" headers with no version number for its recent entries.
 # There the version-only regex skipped straight past those to the first
 # *older* version-numbered header further down, silently splicing the new
 # entry there instead of at the true top. Anchoring on any `### ` line fixes
@@ -153,7 +156,7 @@ fi
 hdr_line="$(grep -nE '^### ' "$file" | head -1 | cut -d: -f1 || true)"
 
 # The gap under the new entry copies the one the file already leaves above its
-# second entry header: two blank lines in most projects, one in some. A
+# second entry header: two blank lines in most projects, one in tyfold's. A
 # fixed count broke one side or the other (v4.152.3 hard-coded one). With no
 # second entry to measure, use two, as versioning.md asks.
 gap=2

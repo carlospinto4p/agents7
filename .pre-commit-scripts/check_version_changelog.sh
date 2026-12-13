@@ -3,12 +3,13 @@
 #
 # When a commit changes a package's own version in a manifest
 # (pyproject.toml `[project]`, Cargo.toml `[package]`, package.json top
-# level) but the staged changelog diff adds no matching `### v<new>`
+# level, the root CMakeLists.txt `project(... VERSION x.y.z)`) but the staged changelog diff adds no matching `### v<new>`
 # header, the entry was forgotten — the failure that left manifold's
 # changelog seven versions behind on 2026-06-17.
 #
 # Scope, kept conservative to avoid false positives:
-#   - only the three manifests above are inspected;
+#   - only the four manifests above are inspected, CMakeLists.txt at
+#     the repo root only (subdirectory ones are build fragments);
 #   - Cargo.toml / pyproject.toml *dependency* versions are ignored —
 #     the read is section-aware ([package] / [project] only);
 #   - a newly added manifest (no version at HEAD) is ignored, so a
@@ -48,6 +49,17 @@ pkg_version() {
         p && /^[[:space:]]*version[[:space:]]*=/ {
           if (match($0, /[0-9]+\.[0-9]+\.[0-9]+/)) {
             print substr($0, RSTART, RLENGTH); exit } }' ;;
+    CMakeLists.txt)
+      # The first project(...) call, which may span lines; comments
+      # stripped. cmake_minimum_required(VERSION ...) never matches.
+      printf '%s\n' "$content" | awk '
+        { line = $0; sub(/#.*/, "", line) }
+        !p && tolower(line) ~ /^[[:space:]]*project[[:space:]]*\(/ {p=1}
+        p {
+          if (match(line, /VERSION[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+/)) {
+            s = substr(line, RSTART, RLENGTH)
+            sub(/VERSION[[:space:]]+/, "", s); print s; exit }
+          if (line ~ /\)/) exit }' ;;
   esac
 }
 
@@ -65,7 +77,7 @@ while IFS= read -r f; do
 # `reservations/` holds defensive package-name placeholders (crates.io / npm /
 # PyPI brand holds) with their OWN versions, independent of the app release —
 # bumping one must NOT demand an app changelog entry. Exclude that subtree.
-done < <(git diff --cached --name-only -- '*pyproject.toml' '*Cargo.toml' '*package.json' ':(exclude)reservations/**')
+done < <(git diff --cached --name-only -- '*pyproject.toml' '*Cargo.toml' '*package.json' 'CMakeLists.txt' ':(exclude)reservations/**')
 
 bumped="$(printf '%s\n' $bumped | sort -u | grep -v '^$' || true)"
 [ -z "$bumped" ] && exit 0
