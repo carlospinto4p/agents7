@@ -6,7 +6,7 @@ covered without a test of its own.
 No LLM calls — these validate the data files against each sample's
 declared `output_model`. From the repository root::
 
-    uv run pytest tests/test_sample_golden_sets.py -v
+    uv run pytest tests/unit/test_sample_golden_sets.py -v
 """
 
 import json
@@ -18,7 +18,7 @@ import yaml
 
 from agents7.agents.utils import import_from_path
 
-SAMPLES_ROOT = Path(__file__).resolve().parents[1] / "samples"
+SAMPLES_ROOT = Path(__file__).resolve().parents[2] / "samples"
 
 GOLDEN_SETS = sorted(SAMPLES_ROOT.glob("*/data/golden_set.jsonl"))
 IDS = [p.parent.parent.name for p in GOLDEN_SETS]

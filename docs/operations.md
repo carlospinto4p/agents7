@@ -35,7 +35,7 @@ engine = LLMEngine(
 
 A rate the provider varies by time of day is not modelled. Declare the rate you want the estimate against. `cost_cents` is an estimate, which is what it is named.
 
-**An unpriced call reports `None`, never `0.0`.** That distinction is load-bearing: a zero cost and a zero duration are what a *missing* measurement looks like, and telling the two apart is the whole point. `tests/test_metrics_completeness.py` enforces it, along with the rule that every provider and every response path fills every declared metric. See `.claude/rules/metrics-completeness.md`.
+**An unpriced call reports `None`, never `0.0`.** That distinction is load-bearing: a zero cost and a zero duration are what a *missing* measurement looks like, and telling the two apart is the whole point. `tests/unit/test_metrics_completeness.py` enforces it, along with the rule that every provider and every response path fills every declared metric. See `.claude/rules/metrics-completeness.md`.
 
 ### Guarded agents: two calls, two costs
 

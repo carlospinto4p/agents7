@@ -192,7 +192,7 @@ def test_yaml_with_validators(tmp_path):
         "system_prompt: Test.\n"
         "output_model: agents7.models.demo.PersonInfo\n"
         "validators:\n"
-        "    - tests.test_validators._upper_validator\n"
+        "    - tests.unit.test_validators._upper_validator\n"
     )
     yaml_file = tmp_path / "config.yml"
     yaml_file.write_text(yaml_content)

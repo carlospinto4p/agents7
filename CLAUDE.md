@@ -49,7 +49,7 @@ raw `python` commands.
 uv sync --all-extras
 
 # Run unit tests
-uv run pytest tests/ -v
+uv run pytest tests/unit -v
 
 # Run linter
 uv run ruff check src/ tests/
@@ -97,7 +97,7 @@ See `.claude/rules/` for detailed guidelines:
    when a new page or agent type needs a link.
 3. Run `uv pip install -e .`, then `git add uv.lock`
 4. Run both test suites:
-   - Unit: `uv run pytest tests/ -v`
+   - Unit: `uv run pytest tests/unit -v`
    - Integration: `uv run pytest integration_tests/ -v`
 5. Commit, version (`pyproject.toml` + `changelog.md`), push
 
@@ -105,7 +105,7 @@ See `.claude/rules/` for detailed guidelines:
 
 Each sample is a `config.yml` plus an optional golden set, demonstrating
 one framework capability. No package, no version, no tests of their own:
-`tests/test_sample_golden_sets.py` checks their golden sets. A
+`tests/unit/test_sample_golden_sets.py` checks their golden sets. A
 structured-output sample's `output_model` resolves to a dotted path the
 framework ships in `agents7.models.demo`; a tool sample (e.g.
 `store_assistant`) resolves `tools` the same way, from

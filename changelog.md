@@ -2,6 +2,20 @@
 ## Changelog - Agents7
 
 
+### v9.28.6 - 13th December 2026
+
+- Moved the unit tests from `tests/` to `tests/unit/`, so the shared
+  `committing` rule's `uv run pytest tests/unit -v` runs them.
+  `tests/conftest.py` stays at `tests/`; `integration_tests/` is
+  unchanged.
+  - `pyproject.toml`: `pythonpath` points at `tests/unit`, where
+    `helpers.py` now lives.
+  - `test_sample_golden_sets.py`, `test_eval_suite.py`,
+    `test_validators.py`: paths and dotted module names updated.
+  - `CLAUDE.md`, `docs/development.md`, `docs/operations.md`, three
+    sample READMEs and three `.claude/rules/` files name the new paths.
+
+
 ### v9.28.5 - 13th December 2026
 
 - Wrapped a 121-character line in step 6 of

@@ -325,7 +325,7 @@ def test_eval_run_format_mentions_report_path(
 @pytest.fixture
 def tool_agent(monkeypatch):
     """A tool agent that calls `echo` once, then answers."""
-    from tests.test_eval_trajectory import (
+    from tests.unit.test_eval_trajectory import (
         ScriptedProvider,
         answer_turn,
         echo,

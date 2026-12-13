@@ -10,7 +10,7 @@ version: 1.0
 
 | Suite | Location | Runs with | Purpose |
 |-------|----------|-----------|---------|
-| Unit | `tests/` | `uv run pytest tests/ -v` | Fast, isolated, no real data |
+| Unit | `tests/unit/` | `uv run pytest tests/unit -v` | Fast, isolated, no real data |
 
 **Unit tests** use fixtures and temporary paths (`tmp_path`).
 They never depend on external services or real data files.

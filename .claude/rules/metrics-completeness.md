@@ -2,8 +2,8 @@
 # Metrics guard: only when framework code or a surface that renders a measurement is open.
 paths:
   - "src/agents7/**"
-  - "tests/test_metrics_completeness.py"
-  - "tests/test_metrics.py"
+  - "tests/unit/test_metrics_completeness.py"
+  - "tests/unit/test_metrics.py"
 ---
 
 # A Declared Measurement Must Be Produced
@@ -83,7 +83,7 @@ Numbers 2 and 3 are the same bug in two paths, fixed nine days
 apart, because fixing the first never prompted anyone to look at
 the second. That is the class in miniature.
 
-## The mechanism — `tests/test_metrics_completeness.py`
+## The mechanism — `tests/unit/test_metrics_completeness.py`
 
 **This rule is enforced by a test, not by intention.** The guard
 reads the declaration and checks the producers against it, so it

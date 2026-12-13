@@ -3,7 +3,7 @@
 paths:
   - "src/agents7/eval/**"
   - "benchmarks/**"
-  - "tests/test_style_history.py"
+  - "tests/unit/test_style_history.py"
 ---
 
 # A Number With No History Is Not A Measurement

@@ -26,7 +26,7 @@ Common LLM output issues are handled automatically:
 uv pip install -e ".[dev]"
 
 # Run unit tests (fast, no LLM required)
-uv run pytest tests/ -v
+uv run pytest tests/unit -v
 
 # Run integration tests (requires Ollama running)
 uv run pytest integration_tests/ -v

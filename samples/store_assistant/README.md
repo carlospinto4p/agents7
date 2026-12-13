@@ -267,7 +267,7 @@ lookup, order costing) is covered by the framework's own hermetic
 test suite — no Ollama or agent involved:
 
 ```bash
-uv run pytest tests/test_tools_demo.py -v
+uv run pytest tests/unit/test_tools_demo.py -v
 ```
 
 ## Requirements

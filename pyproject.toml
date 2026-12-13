@@ -1,6 +1,6 @@
 [project]
 name = "agents7"
-version = "9.28.5"
+version = "9.28.6"
 description = "LLM Agents Management."
 authors = [{ name = "Carlos Pinto", email = "carlospinto4p@gmail.com" }]
 readme = "README.md"
@@ -32,7 +32,7 @@ anthropic = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-pythonpath = ["tests", "integration_tests", "benchmarks"]
+pythonpath = ["tests/unit", "integration_tests", "benchmarks"]
 filterwarnings = [
     "ignore:agents7\\.export is deprecated:DeprecationWarning",
 ]

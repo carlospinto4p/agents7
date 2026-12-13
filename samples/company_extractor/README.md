@@ -70,4 +70,4 @@ to `reports/` (gitignored).
 ## Tests
 
 The golden set is validated by
-`tests/test_sample_golden_sets.py`.
+`tests/unit/test_sample_golden_sets.py`.
