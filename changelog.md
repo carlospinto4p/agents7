@@ -2,6 +2,13 @@
 ## Changelog - Agents7
 
 
+### v9.28.4 - 13th December 2026
+
+- Reverted v9.28.3's `.claude/rules/committing.md` change. This copy is
+  the canonical source programme pushes to every project, so its step 1
+  keeps `tests/unit`; agents7's own command stays in `CLAUDE.md`.
+
+
 ### v9.28.3 - 13th December 2026
 
 - Fixed `.claude/rules/committing.md` step 1: the test command is
