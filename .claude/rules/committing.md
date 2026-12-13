@@ -56,8 +56,9 @@ uncommitted edits into its unrelated commit.
    config, docs, changelog-only, cross-project rule syncs) run
    `uv run --no-sync python .pre-commit-scripts/check_lock_version.py
    --fix`, which edits only that line, rather than `uv lock`. **If
-   `uv.lock` changed by any route, commit it** — never leave it dirty. Dev dependencies are PEP 735 groups, not extras: a
-   bare `uv sync` restores everything, editable install included.
+   `uv.lock` changed by any route, commit it** — never leave it dirty.
+   Dev dependencies are PEP 735 groups, not extras: a bare `uv sync`
+   restores everything, editable install included.
 7. **Commit** with a message in the format below, **always including
    `uv.lock`** when it changed.
 8. **Push** with `git push`.

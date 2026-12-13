@@ -2,6 +2,12 @@
 ## Changelog - Agents7
 
 
+### v9.28.5 - 13th December 2026
+
+- Wrapped a 121-character line in step 6 of
+  `.claude/rules/committing.md` (the canonical copy programme pushes).
+
+
 ### v9.28.4 - 13th December 2026
 
 - Reverted v9.28.3's `.claude/rules/committing.md` change. This copy is
