@@ -2,6 +2,13 @@
 ## Changelog - Agents7
 
 
+### v9.28.3 - 13th December 2026
+
+- Fixed `.claude/rules/committing.md` step 1: the test command is
+  `uv run pytest tests/ -v`, since the tests are in `tests/`, not
+  `tests/unit/`.
+
+
 ### v9.28.2 - 13th December 2026
 
 - Rotated changelog: archived 5 entries to `changelog/2026.md`.

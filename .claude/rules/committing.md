@@ -38,7 +38,7 @@ uncommitted edits into its unrelated commit.
 
 **MANDATORY after every prompt that results in code changes:**
 
-1. **Run tests**: `uv run pytest tests/unit -v`, all passing.
+1. **Run tests**: `uv run pytest tests/ -v`, all passing.
 2. **Update tests** the change requires, before committing.
 3. **Update version and changelog** per `versioning.md` —
    config/tooling changes count too (see below).
