@@ -2,6 +2,13 @@
 ## Changelog - Agents7
 
 
+### v9.28.9 - 25th December 2026
+
+- `.claude/rules/versioning.md`: breaking changes are collected for the
+  next major version, which the maintainer decides when to make. One that
+  touches nothing released yet takes a minor version.
+
+
 ### v9.28.8 - 16th December 2026
 
 - Rotated changelog: archived 6 entries to `changelog/2026.md`.

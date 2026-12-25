@@ -23,11 +23,22 @@ After making significant changes, proactively update the version and changelog a
 - Adding new optional features or configuration options
 - Structural improvements that enhance usability
 
-**Breaking changes** that require a major version bump:
+**What counts as a breaking change:**
 - Removing or renaming public modules, classes, or functions
 - Removing or replacing required dependencies
 - Changing method signatures in incompatible ways
 - Removing features or changing default behavior
+
+**Breaking changes are collected, not released one by one**
+(2026-12-25):
+- **Nobody has the old form yet**: the project was never released, or
+  what changes was never in a published version. Make the change now,
+  with a minor version.
+- **Otherwise it waits for the next major version.** Its item goes under
+  `### Next major version`, at the top of `backlog.md`, not under its
+  date. That includes removing an old name kept to forward to a new one.
+- **The maintainer decides when the next major version is made.** It
+  takes everything in that list together.
 
 **Files to update:**
 1. `pyproject.toml` - Update the `version` field
