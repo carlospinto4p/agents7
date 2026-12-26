@@ -3,12 +3,13 @@
 #
 # When a commit changes a package's own version in a manifest
 # (pyproject.toml `[project]`, Cargo.toml `[package]`, package.json top
-# level, the root CMakeLists.txt `project(... VERSION x.y.z)`) but the staged changelog diff adds no matching `### v<new>`
-# header, the entry was forgotten — the failure that left manifold's
-# changelog seven versions behind on 2026-06-17.
+# level, project.godot `[application]` config/version, the root
+# CMakeLists.txt `project(... VERSION x.y.z)`) but the staged
+# changelog diff adds no matching `### v<new>` header, the entry was
+# forgotten.
 #
 # Scope, kept conservative to avoid false positives:
-#   - only the four manifests above are inspected, CMakeLists.txt at
+#   - only the five manifests above are inspected, CMakeLists.txt at
 #     the repo root only (subdirectory ones are build fragments);
 #   - Cargo.toml / pyproject.toml *dependency* versions are ignored —
 #     the read is section-aware ([package] / [project] only);
@@ -16,7 +17,9 @@
 #     freshly scaffolded project's first commit is never blocked;
 #   - manifests under reservations/ are ignored — defensive
 #     package-name placeholders (crates.io / npm / PyPI brand holds)
-#     carry their own versions, independent of the app release;
+#     carry their own versions, independent of the app release —
+#     and so are those under src-tauri/vendor/, patched copies of
+#     outside crates that keep the upstream version;
 #   - only X.Y.Z versions are tracked.
 #
 # Pure bash + git/grep/awk — no language runtime — so it drops into any
@@ -49,6 +52,13 @@ pkg_version() {
         p && /^[[:space:]]*version[[:space:]]*=/ {
           if (match($0, /[0-9]+\.[0-9]+\.[0-9]+/)) {
             print substr($0, RSTART, RLENGTH); exit } }' ;;
+    *project.godot)
+      printf '%s\n' "$content" | awk '
+        /^\[application\]/ {p=1; next}
+        /^\[/              {p=0; next}
+        p && /^config\/version[[:space:]]*=/ {
+          if (match($0, /[0-9]+\.[0-9]+\.[0-9]+/)) {
+            print substr($0, RSTART, RLENGTH); exit } }' ;;
     CMakeLists.txt)
       # The first project(...) call, which may span lines; comments
       # stripped. cmake_minimum_required(VERSION ...) never matches.
@@ -74,10 +84,7 @@ while IFS= read -r f; do
   [ -n "$old" ] || continue
   [ "$old" = "$new" ] && continue
   bumped="${bumped:+$bumped }$new"
-# `reservations/` holds defensive package-name placeholders (crates.io / npm /
-# PyPI brand holds) with their OWN versions, independent of the app release —
-# bumping one must NOT demand an app changelog entry. Exclude that subtree.
-done < <(git diff --cached --name-only -- '*pyproject.toml' '*Cargo.toml' '*package.json' 'CMakeLists.txt' ':(exclude)reservations/**')
+done < <(git diff --cached --name-only -- '*pyproject.toml' '*Cargo.toml' '*package.json' '*project.godot' 'CMakeLists.txt' ':(exclude)reservations/**' ':(exclude)src-tauri/vendor/**')
 
 bumped="$(printf '%s\n' $bumped | sort -u | grep -v '^$' || true)"
 [ -z "$bumped" ] && exit 0

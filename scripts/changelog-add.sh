@@ -26,7 +26,7 @@
 # Wrong-repo guard: when -f/--file is omitted, the default './changelog.md'
 # is resolved against the CWD, and the script then refuses to run unless
 # that directory's manifest (pyproject.toml / Cargo.toml / build.gradle.kts
-# / package.json) is already AT the <version> you're adding — the normal
+# / project.godot / package.json) is already AT the <version> you're adding — the normal
 # workflow bumps the manifest before adding the changelog entry. This turns
 # "wrong repo's changelog" from a silent write into a refusal. Pass -f/--file
 # explicitly (this always skips the check) when editing a changelog outside
@@ -89,9 +89,7 @@ fi
 # Guard against the "wrong repo" footgun: when -f/--file was NOT passed
 # explicitly, the default './changelog.md' is CWD-relative, so invoking the
 # script by its own absolute path from a different repo's shell silently
-# targets that other repo's changelog (see .claude/rules/changelog-entries.md
-# — this bit programme itself on 2026-07-23, writing a reignhood entry into
-# programme's own changelog.md). Cross-check: the changelog's directory must
+# targets that other repo's changelog. Cross-check: the changelog's directory must
 # hold a manifest whose version already equals <version> — the normal
 # workflow bumps the manifest before adding the changelog entry, so this
 # holds whenever the script targets the intended repo.
@@ -104,6 +102,7 @@ if [[ "$file_explicit" -eq 0 ]]; then
     "src-tauri/Cargo.toml:^version\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"" \
     "Cargo.toml:^version\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"" \
     "app/build.gradle.kts:versionName\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"" \
+    "project.godot:^config/version\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"" \
     "package.json:\"version\"\s*:\s*\"([0-9]+\.[0-9]+\.[0-9]+)\""
   do
     rel="${candidate%%:*}"
@@ -119,7 +118,7 @@ if [[ "$file_explicit" -eq 0 ]]; then
 
   version_num="${version#v}"
   if [[ -z "$manifest" ]]; then
-    echo "Refusing: no manifest (pyproject.toml/Cargo.toml/app/build.gradle.kts/package.json) with a parsable version found next to '$file'. Pass -f/--file explicitly to confirm the target repo." >&2
+    echo "Refusing: no manifest (pyproject.toml/Cargo.toml/app/build.gradle.kts/project.godot/package.json) with a parsable version found next to '$file'. Pass -f/--file explicitly to confirm the target repo." >&2
     exit 1
   fi
   if [[ "$manifest_ver" != "$version_num" ]]; then
@@ -156,9 +155,8 @@ fi
 hdr_line="$(grep -nE '^### ' "$file" | head -1 | cut -d: -f1 || true)"
 
 # The gap under the new entry copies the one the file already leaves above its
-# second entry header: two blank lines in most projects, one in tyfold's. A
-# fixed count broke one side or the other (v4.152.3 hard-coded one). With no
-# second entry to measure, use two, as versioning.md asks.
+# second entry header, which differs between changelogs: a fixed count broke
+# one style or the other. With no second entry to measure, use two.
 gap=2
 hdr2_line="$(grep -nE '^### ' "$file" | sed -n 2p | cut -d: -f1 || true)"
 if [[ -n "$hdr2_line" ]]; then

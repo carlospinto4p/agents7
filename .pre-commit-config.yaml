@@ -28,12 +28,6 @@ repos:
         name: Ruff Format
   - repo: local
     hooks:
-      - id: warn-unstaged-claude
-        name: Unstaged .claude/ changes
-        entry: python .pre-commit-scripts/check_unstaged_claude.py
-        language: system
-        pass_filenames: false
-        always_run: true
       - id: check-changelog-headers
         name: Changelog header overwrite guard
         entry: .pre-commit-scripts/check_changelog_headers.sh
