@@ -2,6 +2,11 @@
 ## Changelog - Agents7
 
 
+### v9.28.11 - 28th December 2026
+
+- Rotated changelog: archived 3 entries to `changelog/2026.md`.
+
+
 ### v9.28.10 - 26th December 2026
 
 - Removed the `warn-unstaged-claude` pre-commit check and its script. It never
@@ -255,39 +260,3 @@
   of the README in v9.25.15, by rewording each sentence (179 in all).
   Code blocks and headings are unchanged; dashes inside code comments
   stay.
-
-
-### v9.25.15 - 7th November 2026
-
-- `README.md` is a short overview (86 lines, was 3,377): what agents7 is,
-  the agent types, installing, one example, and links. Its reference
-  sections moved unchanged to new pages:
-  - `docs/agents.md`: building agents.
-  - `docs/providers.md`: LLM providers.
-  - `docs/operations.md`: cost, caching and logging.
-  - `docs/pipelines.md` and `docs/tools.md`.
-  - `docs/evaluation.md`.
-  - `docs/chat-agents.md`.
-  - `docs/architecture.md` and `docs/development.md`.
-- `CLAUDE.md` and `.claude/rules/committing.md`: user-facing changes are
-  documented on the `docs/` page; the README stays an overview (owner,
-  7th November 2026).
-
-
-### v9.25.14 - 7th November 2026
-
-- Added `docs/agent-packages.md`: how an agent in its own repository
-  depends on an agents7 tag and shows up in agents7-ui. The example agent
-  is `github.com/carlospinto4p/agent-sentiment_classifier`.
-- Removed `docs/repository-split.md` and `docs/superpowers/`, internal
-  planning notes; `README.md` and `CLAUDE.md` point at the new page.
-
-
-### v9.25.13 - 7th November 2026
-
-- Removed `samples/sentiment_classifier/`. It is now its own package at
-  `github.com/carlospinto4p/sentiment_classifier` (step 3 of
-  `docs/repository-split.md`), with its own output model and an
-  `agents7.agents` entry point. `agents7.models.demo.Sentiment` stays:
-  `examples/configs/demo_sentiment_classifier.yml` and the tests use it.
-- `docs/repository-split.md`: status updated to steps 1 to 3 done.
