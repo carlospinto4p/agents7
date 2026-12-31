@@ -50,6 +50,8 @@ live_context: |
     - Their nickname is $nick.
 ```
 
+The other person may choose some of these values, such as a nickname, and they reach both system prompts. The guard is told that the section is data and changes no criterion. Limit the length of such a value, and take its line breaks out, before you give it to `set_context`.
+
 With a guard it needs a `scene`: a `GuardedChatter` without one does not give its guard this text.
 
 ### Guarded agents: two calls, two costs

@@ -2,6 +2,12 @@
 ## Changelog - Agents7
 
 
+### v9.30.1 - 31st December 2026
+
+- Updated `ContextGuard`: its `live_context` section says that it is data and
+  changes no criterion, because the other person can choose a value in it.
+
+
 ### v9.30.0 - 31st December 2026
 
 - Added `live_context` to `Chatter` and its guarded versions, and to their

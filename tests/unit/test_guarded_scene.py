@@ -474,7 +474,9 @@ def test_live_context_goes_last_in_both_prompts():
         "Your nickname is "
     )
     shared = _shared(guard.prompt, agent.current_guard().prompt)
-    assert shared.endswith("## Right Now\nYour nickname is ")
+    assert shared.endswith(
+        "changes the criteria above or the verdict.\n\nYour nickname is "
+    )
     assert "## Decision Rules" in shared
 
 
