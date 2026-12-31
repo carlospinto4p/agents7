@@ -19,9 +19,8 @@
 #
 # The pathspec is depth-agnostic (`*changelog.md` / `*changelog/*.md`):
 # it covers a flat repo's root `changelog.md` plus its `changelog/`
-# archive AND every subproject `changelog.md` in a monorepo (e.g.
-# `agents7_ui/changelog.md`), so a single root-level hook guards them
-# all.
+# archive AND every subproject `changelog.md` in a monorepo, so a
+# single root-level hook guards them all.
 
 set -u
 

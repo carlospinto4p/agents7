@@ -2,8 +2,7 @@
 # Prepend a new version entry to changelog.md SAFELY — the mechanical fix for
 # the recurring "overwrite-prepend" mistake (a hand-edit that replaces the top
 # `### vX.Y.Z` header instead of inserting above it, orphaning that version's
-# bullets under the new entry; see .pre-commit-scripts/check_changelog_headers.sh
-# and .claude/rules/changelog-entries.md).
+# bullets under the new entry; see .pre-commit-scripts/check_changelog_headers.sh).
 #
 # It NEVER edits an existing header: the new block is spliced in immediately
 # BEFORE the first `### vX.Y.Z` line, so every prior header is only shifted down.
@@ -39,12 +38,11 @@
 #
 # NOTE: this always writes a "### vX.Y.Z - date" header — it is built for
 # version-numbered changelogs. A changelog that has moved to plain-date
-# headers with no version number at all (e.g. shakespeare's, for recent
-# entries) will still get a versioned header spliced in at the now-correct
-# top position, which won't match the surrounding entries' format. For a
-# changelog like that, hand-edit instead — see the "If the script isn't
-# present, or you must hand-edit anyway" section of the global
-# changelog-entries.md rule, anchoring the edit on the title line.
+# headers with no version number at all will still get a versioned header
+# spliced in at the now-correct top position, which won't match the
+# surrounding entries' format. For a changelog like that, hand-edit instead:
+# insert the new entry right below the title line, and leave every existing
+# header as it is.
 set -euo pipefail
 
 file="changelog.md"
@@ -53,7 +51,7 @@ args=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -f|--file) file="$2"; file_explicit=1; shift 2 ;;
-    -h|--help) sed -n '2,47p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,45p' "$0"; exit 0 ;;
     -*) echo "Unknown option: $1" >&2; exit 2 ;;
     *) args+=("$1"); shift ;;
   esac
@@ -145,8 +143,7 @@ fi
 # touched. If there is no header yet, append after the whole file.
 #
 # Matching only "### v..." (or bare "### 0.1.2") missed changelogs that don't
-# head entries with a version at all — e.g. shakespeare's, which moved to
-# plain "### <date>" headers with no version number for its recent entries.
+# head entries with a version at all, but with a plain "### <date>".
 # There the version-only regex skipped straight past those to the first
 # *older* version-numbered header further down, silently splicing the new
 # entry there instead of at the true top. Anchoring on any `### ` line fixes

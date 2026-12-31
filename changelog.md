@@ -2,6 +2,15 @@
 ## Changelog - Agents7
 
 
+### v9.30.3 - 31st December 2026
+
+- Updated the comments and help text of two changelog scripts from their
+  shared source. They no longer name other projects, and what they do has
+  not changed.
+  - `scripts/changelog-add.sh`
+  - `.pre-commit-scripts/check_changelog_headers.sh`
+
+
 ### v9.30.2 - 31st December 2026
 
 - Updated the DeepSeek examples to `deepseek-flash`, with thinking off through
