@@ -2,6 +2,16 @@
 ## Changelog - Agents7
 
 
+### v9.29.0 - 31st December 2026
+
+- Added `extra_body` to `LLMEngine` and to the `engine` section of a config:
+  fields that go in every request of the `openai_compat` provider.
+  - It is how to turn off DeepSeek's thinking, which `think: false` does not
+    do: that argument never reached these servers.
+  - Any other provider refuses it.
+  - It is part of the cache key.
+
+
 ### v9.28.11 - 28th December 2026
 
 - Rotated changelog: archived 3 entries to `changelog/2026.md`.

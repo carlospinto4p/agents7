@@ -1,4 +1,5 @@
 import asyncio
+import json
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -111,6 +112,13 @@ class LLMEngine:
         api_key (str | None): API key. Falls back to the
             ``OPENAI_COMPAT_API_KEY`` env var, then the
             ``openai`` SDK's own ``OPENAI_API_KEY``.
+        extra_body (dict | None): Fields added to the body of
+            every request, for what only one server has:
+            ``{"thinking": {"type": "disabled"}}`` turns off
+            DeepSeek's thinking. The per-call ``think`` argument
+            does not reach these servers. A ``fallback_model``
+            gets the same fields, and a ``fallback_engine``
+            declares its own.
     """
 
     def __init__(
@@ -124,6 +132,7 @@ class LLMEngine:
         pricing: Pricing | None = None,
         timeout: float | None = None,
         fallback_engine: "LLMEngine | None" = None,
+        extra_body: dict | None = None,
         **kwargs,
     ):
         provider = provider.lower()
@@ -155,6 +164,18 @@ class LLMEngine:
                     f"`timeout` must be > 0 seconds, got {timeout}."
                 )
             kwargs["timeout"] = timeout
+        self.extra_body = extra_body
+        cache_id = self.model_id
+        if extra_body:
+            if provider != "openai_compat":
+                raise ValueError(
+                    "`extra_body` is only sent by the "
+                    f"`openai_compat` provider, not `{provider}`."
+                )
+            kwargs["extra_body"] = extra_body
+            # What the server is told changes what it answers, so a
+            # reply cached under other fields is not this one's.
+            cache_id += f"|{json.dumps(extra_body, sort_keys=True)}"
         self.llm_provider = self._create_provider(
             provider, model_name, **kwargs
         )
@@ -168,7 +189,7 @@ class LLMEngine:
             retry_config=self.retry_config,
             cache=create_cache(cache) if cache is not None else None,
             pricing=pricing,
-            model_id=self.model_id,
+            model_id=cache_id,
             fallback_pricing=fallback_pricing,
             fallback_retry=fallback_retry,
         )
@@ -285,6 +306,7 @@ class LLMEngine:
                 base_url=kwargs.get("base_url"),
                 api_key=kwargs.get("api_key"),
                 timeout=kwargs.get("timeout"),
+                extra_body=kwargs.get("extra_body"),
             )
 
         raise ValueError(f"Unknown provider: `{provider}`")

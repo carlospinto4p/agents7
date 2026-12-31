@@ -110,6 +110,7 @@ def test_create_provider_openai_compat():
         base_url="http://localhost:11434/v1",
         api_key=None,
         timeout=None,
+        extra_body=None,
     )
     assert result is mock_cls.return_value
 

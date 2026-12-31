@@ -524,6 +524,7 @@ def load_yaml_settings(file_path: str) -> dict:
             fallback_engine:
                 <an engine section of its own, any provider>
             timeout: <optional seconds per request>
+            extra_body: <optional fields for every request>
         system_prompt: <system prompt for the agent>
         think: <optional, default true>
         prompt_params:
@@ -540,7 +541,7 @@ def load_yaml_settings(file_path: str) -> dict:
         ```
         The fields `base_config`, `prompt_params`,
         `system_examples`, `think`, `fallback_model`,
-        `fallback_engine` and `timeout` are optional.
+        `fallback_engine`, `timeout` and `extra_body` are optional.
 
         When ``base_config`` is specified, the base YAML is
         loaded first and the current file's keys override
@@ -635,8 +636,8 @@ def build_engine(engine_config: dict) -> LLMEngine:
 
     :param engine_config: Dictionary with keys `provider`,
         `model`, and optional `retry`, `cache`, `pricing`,
-        `timeout`, `fallback_model` and `fallback_engine`
-        fields. A config that declares no `retry` gets
+        `timeout`, `extra_body`, `fallback_model` and
+        `fallback_engine` fields. A config that declares no `retry` gets
         `DEFAULT_RETRY`, not no retry — see `LLMEngine`. To
         disable retrying, declare `retry: {max_retries: 0}`; to
         retry a failure to reach a paid provider at all, declare
@@ -651,8 +652,8 @@ def build_engine(engine_config: dict) -> LLMEngine:
     :return: Configured `LLMEngine` instance.
     :raises AgentConfigurationError: If `pricing` is present but
         is not a mapping of the expected rates, if `timeout` is
-        not a positive number, or if `fallback_engine` is not a
-        mapping.
+        not a positive number, or if `extra_body` or
+        `fallback_engine` is not a mapping.
     """
     retry_config = None
     if retry_settings := engine_config.get("retry"):
@@ -670,6 +671,12 @@ def build_engine(engine_config: dict) -> LLMEngine:
         extra_kwargs["base_url"] = _resolve_env_var(engine_config["base_url"])
     if engine_config.get("api_key"):
         extra_kwargs["api_key"] = _resolve_env_var(engine_config["api_key"])
+    extra_body = engine_config.get("extra_body")
+    if extra_body is not None and not isinstance(extra_body, dict):
+        raise AgentConfigurationError(
+            "`engine.extra_body` must be a mapping of fields, got "
+            f"{extra_body!r}."
+        )
 
     return LLMEngine(
         engine_config["provider"],
@@ -682,6 +689,7 @@ def build_engine(engine_config: dict) -> LLMEngine:
         ),
         pricing=pricing,
         timeout=_build_timeout(engine_config.get("timeout")),
+        extra_body=extra_body,
         **extra_kwargs,
     )
 

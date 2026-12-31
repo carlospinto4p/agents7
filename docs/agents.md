@@ -251,6 +251,7 @@ engine:
     model: qwen3
     fallback_model: qwen2.5:3b  # optional: retry with this model on failure
     timeout: 10  # optional: seconds per request (default: no limit)
+    # extra_body: {...}  # optional, `openai_compat` only: fields for every request
 think: true  # optional: enable thinking mode (default: false)
 system_prompt: |
   Analyze the sentiment of text collected on $date.

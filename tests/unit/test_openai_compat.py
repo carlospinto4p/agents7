@@ -430,6 +430,7 @@ def test_engine_creates_openai_compat_provider():
             base_url="http://localhost:8000/v1",
             api_key="sk-test",
             timeout=None,
+            extra_body=None,
         )
         assert engine.provider == "openai_compat"
 
@@ -450,6 +451,7 @@ def test_engine_reads_model_from_env(monkeypatch):
             base_url=None,
             api_key=None,
             timeout=None,
+            extra_body=None,
         )
 
 

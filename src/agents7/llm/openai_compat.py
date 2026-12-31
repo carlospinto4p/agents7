@@ -62,6 +62,8 @@ class OpenAICompatProvider(LLMProvider):
             and streaming calls alike. The SDK's own retrying is
             off in every case, so the limit means what it says
             and retry is the engine's `RetryConfig` alone.
+        extra_body (dict | None): Fields added to the body of
+            every request, for what only one server has.
 
     :raises ValueError: If no model name is given, either
         explicitly or via ``OPENAI_COMPAT_MODEL_NAME``.
@@ -73,6 +75,7 @@ class OpenAICompatProvider(LLMProvider):
         base_url: str | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
+        extra_body: dict | None = None,
     ):
         _require_openai()
         settings = OpenAICompatSettings()
@@ -88,6 +91,7 @@ class OpenAICompatProvider(LLMProvider):
         super().__init__("openai_compat", model_name)
         self._base_url = base_url
         self._api_key = api_key
+        self._extra_body = extra_body
         # The SDK's own default is NOT_GIVEN, not None, so the
         # keys are omitted rather than passed as None when no
         # timeout is configured, leaving stock SDK behaviour.
@@ -193,6 +197,8 @@ class OpenAICompatProvider(LLMProvider):
         plain JSON directly rather than being rejected again.
         """
         params = self._build_params(*args, **kwargs)
+        if self._extra_body:
+            params["extra_body"] = self._extra_body
         if not self._schema_unsupported:
             return params
         return self._downgrade_to_json_object(params) or params

@@ -58,7 +58,8 @@ class EngineDispatcher:
         ``cost_cents`` unset. When set, adds ``cost_cents`` to every
         result's metrics dict.
     :param model_id: Composite ``provider::model_name`` string used
-        as part of cache keys.
+        as part of cache keys, followed by the engine's
+        ``extra_body`` when it has one.
     :param fallback_pricing: `Pricing` for the fallback, used in
         place of *pricing* on a response the fallback answered.
         ``None`` means the fallback is billed at the primary's

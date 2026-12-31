@@ -259,6 +259,27 @@ agent = Labeler(
 
 The `think` setting can still be overridden per call via `chat_kwargs={"think": True}`.
 
+### On an OpenAI-compatible server
+
+`think` does not reach the `openai_compat` provider, since each server has
+its own switch. Declare that switch in `extra_body`, whose fields go in
+every request. DeepSeek thinks unless it is told not to
+(<https://api-docs.deepseek.com/guides/thinking_mode/>, 31st December 2026):
+
+```yaml
+engine:
+    provider: openai_compat
+    model: deepseek-flash
+    extra_body:
+        thinking:
+            type: disabled
+```
+
+In Python it is `LLMEngine(..., extra_body={"thinking": {"type":
+"disabled"}})`. A `fallback_model` gets the same fields, and a
+`fallback_engine` declares its own. On `ollama` and `anthropic` it raises an
+error, since they would not send it.
+
 ## Streaming
 
 LLM responses can be streamed token-by-token using the `_stream` methods. Streaming bypasses retry logic (a connection drop mid-stream cannot be retried meaningfully).
