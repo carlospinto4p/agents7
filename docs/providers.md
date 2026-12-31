@@ -45,14 +45,14 @@ To point the provider at an external OpenAI-compatible API without hardcoding th
 
 | Variable | Purpose | Example |
 |----------|---------|---------|
-| `OPENAI_COMPAT_MODEL_NAME` | Model identifier | `deepseek-chat` |
+| `OPENAI_COMPAT_MODEL_NAME` | Model identifier | `deepseek-flash` |
 | `OPENAI_COMPAT_BASE_URL` | API base URL | `https://api.deepseek.com` |
 | `OPENAI_COMPAT_API_KEY` | API key | `sk-...` |
 
 Any constructor argument left unset falls back to the matching variable, so the engine can be built with just the provider name:
 
 ```bash
-export OPENAI_COMPAT_MODEL_NAME=deepseek-chat
+export OPENAI_COMPAT_MODEL_NAME=deepseek-flash
 export OPENAI_COMPAT_BASE_URL=https://api.deepseek.com
 export OPENAI_COMPAT_API_KEY=sk-...
 ```
@@ -61,8 +61,13 @@ export OPENAI_COMPAT_API_KEY=sk-...
 from agents7.llm import LLMEngine
 
 # Model, base_url and api_key all come from the environment.
-engine = LLMEngine(provider="openai_compat")
+engine = LLMEngine(
+    provider="openai_compat",
+    extra_body={"thinking": {"type": "disabled"}},  # DeepSeek only
+)
 ```
+
+DeepSeek thinks unless `extra_body` turns it off, and no environment variable does that. See [Thinking Mode](#on-an-openai-compatible-server).
 
 The three variables are also exposed as an `OpenAICompatSettings` dataclass (`from agents7.settings import OpenAICompatSettings`), read at instantiation time.
 
@@ -191,12 +196,15 @@ engine = LLMEngine(
 ```yaml
 engine:
     provider: openai_compat
-    model: deepseek-chat
+    model: deepseek-flash
     base_url: $OPENAI_COMPAT_BASE_URL
     api_key: $OPENAI_COMPAT_API_KEY
+    extra_body:
+        thinking:
+            type: disabled
     pricing:
-        input: 0.28
-        output: 0.42
+        input: 0.30
+        output: 1.20
     fallback_engine:
         provider: ollama
         model: gemma3:12b
@@ -214,8 +222,9 @@ from agents7.llm import LLMEngine, Pricing, RetryConfig
 
 engine = LLMEngine(
     provider="openai_compat",
-    model_name="deepseek-chat",
-    pricing=Pricing(input=0.28, output=0.42),
+    model_name="deepseek-flash",
+    extra_body={"thinking": {"type": "disabled"}},
+    pricing=Pricing(input=0.30, output=1.20),
     fallback_engine=LLMEngine(
         provider="ollama",
         model_name="gemma3:12b",
@@ -470,7 +479,10 @@ gets its own fresh budget.
 ```yaml
 engine:
     provider: openai_compat
-    model: deepseek-chat
+    model: deepseek-flash
+    extra_body:
+        thinking:
+            type: disabled
     timeout: 10        # seconds; omit for no limit
     retry:
         max_retries: 2
@@ -481,7 +493,8 @@ engine:
 ```python
 engine = LLMEngine(
     provider="openai_compat",
-    model_name="deepseek-chat",
+    model_name="deepseek-flash",
+    extra_body={"thinking": {"type": "disabled"}},
     timeout=10,
     retry=RetryConfig(max_retries=2),
 )

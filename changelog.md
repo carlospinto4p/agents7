@@ -2,6 +2,16 @@
 ## Changelog - Agents7
 
 
+### v9.30.2 - 31st December 2026
+
+- Updated the DeepSeek examples to `deepseek-flash`, with thinking off through
+  `extra_body`; DeepSeek has announced the end of `deepseek-chat`:
+  - `docs/providers.md`, `docs/operations.md`, `docs/chat-agents.md` and
+    `.env.example`.
+  - Docstrings of `OpenAICompatSettings` and the `openai_compat` provider.
+- Updated the example prices to DeepSeek's published rates for that model.
+
+
 ### v9.30.1 - 31st December 2026
 
 - Updated `ContextGuard`: its `live_context` section says that it is data and

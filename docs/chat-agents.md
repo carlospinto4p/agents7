@@ -140,7 +140,10 @@ version: 1
 agent_type: guarded_scene_chatter
 engine:
     provider: openai_compat
-    model: deepseek-chat
+    model: deepseek-flash
+    extra_body:
+        thinking:
+            type: disabled
 ```
 
 ```yaml

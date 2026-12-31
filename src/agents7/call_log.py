@@ -98,7 +98,7 @@ class CallRecord:
             as the provider named it in its reply. Usually the
             same as ``model_id`` and deliberately kept separate,
             because the two diverge exactly where it matters: an
-            endpoint resolving an alias (`deepseek-chat` is
+            endpoint resolving an alias (`deepseek-chat` was
             served by `deepseek-v4-flash`), and a
             ``fallback_model`` answering after the primary
             failed. Every record used to carry only the

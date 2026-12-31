@@ -4,16 +4,19 @@
 
 Every response carries an `LLMMetrics`, and its `cost_cents` is `None` until the engine is told what the model costs. Declare `pricing` and every call estimates its own cost.
 
-Rates are **US dollars per million tokens**, which is how providers publish them. Copy the published number straight in:
+Rates are **US dollars per million tokens**, which is how providers publish them. Copy the published number straight in. These are DeepSeek's peak-hour rates (<https://api-docs.deepseek.com/quick_start/pricing>, 31st December 2026); off-peak they are half:
 
 ```yaml
 engine:
     provider: openai_compat
-    model: deepseek-chat
+    model: deepseek-flash
+    extra_body:
+        thinking:
+            type: disabled
     pricing:
-        input: 0.44          # prompt tokens read fresh
-        output: 1.32         # generated tokens
-        cached_input: 0.014  # prompt tokens served from the provider's cache
+        input: 0.30          # prompt tokens read fresh
+        output: 1.20         # generated tokens
+        cached_input: 0.006  # prompt tokens served from the provider's cache
 ```
 
 Or in Python:
@@ -24,12 +27,13 @@ from agents7.llm.pricing import Pricing
 
 engine = LLMEngine(
     "openai_compat",
-    "deepseek-chat",
-    pricing=Pricing(input=0.44, output=1.32, cached_input=0.014),
+    "deepseek-flash",
+    extra_body={"thinking": {"type": "disabled"}},
+    pricing=Pricing(input=0.30, output=1.20, cached_input=0.006),
 )
 ```
 
-**`cached_input` is the one that matters for a chat agent.** A persona chatter resends its whole system prompt on every turn: persona, scene, style examples, remembered facts. After the first turn nearly all of it is a prompt-cache hit. Measured on a chat agent: 6,144 of 6,239 prompt tokens, 98%. At the rates above a cache hit is **31× cheaper** than a fresh read, so pricing all input at the fresh rate overstates a turn by roughly 20×. `cached_input` defaults to `input`, which is correct for a provider that does not discount repeated prompts.
+**`cached_input` is the one that matters for a chat agent.** A persona chatter resends its whole system prompt on every turn: persona, scene, style examples, remembered facts. After the first turn nearly all of it is a prompt-cache hit. Measured on a chat agent: 6,144 of 6,239 prompt tokens, 98%. At the rates above a cache hit is **50× cheaper** than a fresh read, so pricing all input at the fresh rate overstates what that input costs by roughly 29×. `cached_input` defaults to `input`, which is correct for a provider that does not discount repeated prompts.
 
 `cached_prompt_tokens` on the metrics reports how many prompt tokens were cache hits. It is a *subset* of `prompt_tokens`, on every provider. `openai_compat` reads OpenAI's `prompt_tokens_details.cached_tokens` or DeepSeek's `prompt_cache_hit_tokens`, and Anthropic's cache figures are added into `prompt_tokens` so the subset relationship holds there too. A provider that reports nothing gives 0, and the estimate falls back to charging everything fresh.
 
@@ -101,13 +105,13 @@ A retry always goes back to the **same model on the same provider**. Only a `fal
 
 ```python
 resp = agent.act({"text": "..."})
-resp.metrics.model      # 'openai_compat::deepseek-v4-flash'
-agent.engine.model_id   # 'openai_compat::deepseek-chat'
+resp.metrics.model      # 'ollama::gemma3:12b', the fallback
+agent.engine.model_id   # 'openai_compat::deepseek-flash'
 ```
 
 It is a separate field from the configured `engine.model_id` because the two differ in two situations that were both invisible before v5.4.0:
 
-- **A provider resolving an alias.** Ask DeepSeek for `deepseek-chat` and `deepseek-v4-flash` answers. Only the reply knows.
+- **A provider resolving an alias.** DeepSeek answered its old name `deepseek-chat` with `deepseek-v4-flash`, and from 10th September 2026 with `deepseek-flash`. Only the reply knows.
 - **A fallback answering.** When the primary fails after its retries and the fallback succeeds, `metrics.model` is the fallback's. That holds under `fallback_model` and under `fallback_engine` alike, so a fallback on another provider names itself too. Every call used to be recorded against the configured name, so a run half-answered by a fallback logged all of it against the model that had failed.
 
 The same split is in the call log: `CallRecord.model_id` is what the agent was configured with, `CallRecord.model` is what answered. A `CallStats` bucket carries `models`, the distinct names its calls were answered by. More than one entry means the bucket was not all served by the same model.

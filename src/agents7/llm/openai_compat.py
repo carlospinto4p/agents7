@@ -48,7 +48,7 @@ class OpenAICompatProvider(LLMProvider):
 
     Attributes:
         model_name (str | None): Model identifier (e.g.
-            ``"gpt-4o"``, ``"deepseek-chat"``). ``None`` reads
+            ``"gpt-4o"``, ``"deepseek-flash"``). ``None`` reads
             the ``OPENAI_COMPAT_MODEL_NAME`` env var.
         base_url (str | None): Custom API base URL. ``None``
             reads the ``OPENAI_COMPAT_BASE_URL`` env var, then
@@ -320,8 +320,8 @@ class OpenAICompatProvider(LLMProvider):
 
         Taken from the reply, which is the only place the
         *resolved* name appears: an endpoint is free to serve an
-        alias with something else, and DeepSeek does — ask for
-        `deepseek-chat` and the reply says `deepseek-v4-flash`.
+        alias with something else, as DeepSeek did when it
+        answered `deepseek-chat` with `deepseek-v4-flash`.
         It also differs from the configured name whenever a
         `fallback_model` answered.
 

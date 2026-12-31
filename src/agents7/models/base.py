@@ -58,7 +58,7 @@ class LLMMetrics(BaseModel):
             "response, as the provider itself named it in its "
             "reply — which is not always what the config asked "
             "for. Two ways they differ: a provider may resolve an "
-            "alias (`deepseek-chat` is served by "
+            "alias (`deepseek-chat` was served by "
             "`deepseek-v4-flash`), and an engine with a "
             "`fallback_model` answers from the fallback when the "
             "primary fails. Both used to be invisible: a run "

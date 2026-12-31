@@ -52,7 +52,7 @@ class OpenAICompatSettings:
 
     Attributes:
         model_name (str): Model identifier (e.g.
-            `"deepseek-chat"`). Read from the
+            `"deepseek-flash"`). Read from the
             `OPENAI_COMPAT_MODEL_NAME` env var. Defaults to
             `""` (must be supplied explicitly or via the env
             var).
