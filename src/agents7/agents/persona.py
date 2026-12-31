@@ -300,6 +300,7 @@ def _build_scene_system_prompt(
     persona: Persona,
     scene: Scene,
     extra_instructions: str = "",
+    live_context: str = "",
 ) -> str:
     """Build the full role-play system prompt.
 
@@ -310,6 +311,7 @@ def _build_scene_system_prompt(
     :param persona: The character definition.
     :param scene: The scenario definition.
     :param extra_instructions: Optional extra guidance.
+    :param live_context: What changes in each conversation, last.
     :return: The complete system prompt string.
     """
     lines = [
@@ -324,4 +326,16 @@ def _build_scene_system_prompt(
     prompt = "\n".join(lines)
     if extra_instructions:
         prompt = f"{prompt}\n\n## Extra Instructions\n{extra_instructions}"
-    return prompt
+    return _with_live_context(prompt, live_context)
+
+
+def _with_live_context(prompt: str, live_context: str) -> str:
+    """Put what changes in each conversation at the end of a prompt.
+
+    :param prompt: The part that is the same in all of them.
+    :param live_context: What changes. Empty adds nothing.
+    :return: The prompt with its last section.
+    """
+    if not live_context:
+        return prompt
+    return f"{prompt}\n\n## Right Now\n{live_context}"

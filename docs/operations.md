@@ -37,6 +37,21 @@ A rate the provider varies by time of day is not modelled. Declare the rate you 
 
 **An unpriced call reports `None`, never `0.0`.** That distinction is load-bearing: a zero cost and a zero duration are what a *missing* measurement looks like, and telling the two apart is the whole point. `tests/unit/test_metrics_completeness.py` enforces it, along with the rule that every provider and every response path fills every declared metric. See `.claude/rules/metrics-completeness.md`.
 
+### Keep the prompt the same between conversations
+
+The cached rate reaches only as far as the prompt is the same as an earlier one. A `$nick` or a `$moment` in the first scene rule makes every new conversation pay the fresh rate for the whole prompt below it, twice with a guard. Put what changes in `live_context`, which goes last in both prompts, and have the rules refer to it:
+
+```yaml
+scene:
+    rules:
+        - Greet by the hour under "Right Now".
+live_context: |
+    - It is $moment.
+    - Their nickname is $nick.
+```
+
+With a guard it needs a `scene`: a `GuardedChatter` without one does not give its guard this text.
+
 ### Guarded agents: two calls, two costs
 
 A `GuardedChatter` reply is at least two LLM calls, because the chatter writes and the guard reads it and votes. A rejected reply is four. Both halves are reported, and adding them up is the caller's job:

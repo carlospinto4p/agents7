@@ -178,8 +178,8 @@ Three rules govern the composition:
   suggested, because a config that has been split can otherwise
   grow quietly back into one file and the swap stops working with
   nothing failing.
-- **`extra_instructions` and `opening_instructions` accumulate**,
-  in a fixed order: character, then chat goal, then whatever the
+- **`extra_instructions`, `opening_instructions` and
+  `live_context` accumulate**, in a fixed order: character, then chat goal, then whatever the
   agent config says itself. Both axes have something to say about
   how the agent writes, so neither silently replaces the other.
   Every other key is an ordinary deep merge with the agent config

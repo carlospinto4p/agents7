@@ -145,6 +145,7 @@ model has full conversational context.
 | `can_open` | `bool` | `False` | Whether the agent may speak first |
 | `opening_prompt` | `str` | `""` | Instruction asking for that first turn |
 | `opening_instructions` | `str` | `""` | How the character opens; in the prompt on that turn only |
+| `live_context` | `str` | `""` | What changes in each conversation; last in the prompt |
 
 ### Methods
 
@@ -876,8 +877,8 @@ extra_instructions: |
   `base_config`, `character`, or `chat_goal` of its own.
   `base_config` on the agent config still works and resolves
   first.
-- **`extra_instructions` and `opening_instructions` accumulate**
-  in a fixed order: character, then chat goal, then the agent
+- **`extra_instructions`, `opening_instructions` and
+  `live_context` accumulate** in a fixed order: character, then chat goal, then the agent
   config's own. Both axes have guidance to give about how the
   agent writes, so neither replaces the other.
 - **Every other key is a deep merge**, with the agent config

@@ -2,6 +2,19 @@
 ## Changelog - Agents7
 
 
+### v9.30.0 - 31st December 2026
+
+- Added `live_context` to `Chatter` and its guarded versions, and to their
+  configs: what changes in each conversation, last in the system prompt.
+  - With a `scene`, the guard's prompt ends with it too.
+  - A provider charges its cached price only up to the first difference
+    between two prompts. A chat agent with a nickname in its first scene rule
+    cost 72% less per chat once it moved here.
+  - A `character` file and a `chat_goal` file can both have one, joined as
+    `extra_instructions` is.
+- Added `ContextGuard.live_context`.
+
+
 ### v9.29.0 - 31st December 2026
 
 - Added `extra_body` to `LLMEngine` and to the `engine` section of a config:

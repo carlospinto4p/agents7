@@ -341,7 +341,11 @@ _FRAGMENT_FORBIDDEN: dict[str, dict[str, str]] = {
 # moves — so the two are joined rather than one silently replacing
 # the other. Order is fixed: character, then chat_goal, then
 # whatever the agent config says itself.
-_CONCATENATED_KEYS = ("extra_instructions", "opening_instructions")
+_CONCATENATED_KEYS = (
+    "extra_instructions",
+    "opening_instructions",
+    "live_context",
+)
 
 
 def _compose(base: dict, override: dict) -> dict:
@@ -1110,11 +1114,11 @@ def load_chatter_yaml_settings(
         swapped without touching the other. A `character` file
         holds `persona` and may not hold `scene`; a `chat_goal`
         file holds `scene` and may not hold `persona`. Both may
-        carry `extra_instructions` / `opening_instructions`, and
-        those accumulate — character first, then chat_goal, then
-        whatever this file says — rather than one replacing the
-        other. Every other key is a plain deep merge with this
-        file winning. Paths are relative to this file.
+        carry `extra_instructions`, `opening_instructions` and
+        `live_context`, and those accumulate — character first,
+        then chat_goal, then whatever this file says — rather than
+        one replacing the other. Every other key is a plain deep
+        merge with this file winning. Paths are relative to this file.
     :param overrides: Constructor settings that replace the
         configured ones, as `Chatter.from_yaml` takes them. A
         ``memory``, ``facts`` or ``call_logger`` override also
@@ -1156,6 +1160,8 @@ def load_chatter_yaml_settings(
             result["scene"] = _build_scene(config["scene"], file_path)
         if extra := config.get("extra_instructions"):
             result["extra_instructions"] = str(extra).strip()
+        if live := config.get("live_context"):
+            result["live_context"] = str(live).strip()
 
     cast_optional_fields(config, result, _CHATTER_OPTIONAL_FIELDS)
     _maybe_add_call_logger(config, result, file_path, overrides)
@@ -1300,6 +1306,7 @@ def load_guarded_yaml_settings(
         "system_prompt": "",
         "persona": persona,
         "extra_instructions": extra_instructions,
+        "live_context": str(raw.get("live_context") or "").strip(),
         "guard": guard,
         "prompt_params": _parse_prompt_params(raw),
         "context_params": parse_context_params(raw, file_path),
@@ -1374,6 +1381,7 @@ def load_guarded_scene_yaml_settings(
         "persona": persona,
         "scene": scene,
         "extra_instructions": extra_instructions,
+        "live_context": str(raw.get("live_context") or "").strip(),
         "guard": guard,
         "prompt_params": _parse_prompt_params(raw),
         "context_params": parse_context_params(raw, file_path),

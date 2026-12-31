@@ -33,6 +33,7 @@ from agents7.agents.persona import (
     Persona,
     Scene,
     _build_scene_system_prompt,
+    _with_live_context,
 )
 from agents7.call_log import CallRecord, generate_trace_id, now
 from agents7.exceptions import (
@@ -310,6 +311,16 @@ class Chatter(BaseAgent):
         extra_instructions (str): Additional instructions
             appended after the persona/scene prompt.
             Defaults to empty string.
+        live_context (str): What changes from one conversation
+            to another, such as the hour or the other person's
+            nickname, as `context_params` and `prompt_variants`
+            placeholders. It goes last in the system prompt, and
+            in the guard's when there is a `scene`. A provider
+            charges its cached rate only up to the first
+            difference, so a placeholder higher up makes each
+            conversation pay in full for all that follows it.
+            Requires a `persona`, as `extra_instructions` does.
+            Defaults to empty string.
         call_logger (Callable, optional): Callable invoked
             with a `CallRecord` for every LLM call a turn
             makes. A plain chat turn is one call; a guarded
@@ -339,6 +350,7 @@ class Chatter(BaseAgent):
     persona: Persona | None = field(default=None, kw_only=True)
     scene: Scene | None = field(default=None, kw_only=True)
     extra_instructions: str = field(default="", kw_only=True)
+    live_context: str = field(default="", kw_only=True)
     call_logger: Callable | None = field(default=None, kw_only=True)
 
     # Wrapper classes returned by the streaming calls. Not
@@ -464,6 +476,8 @@ class Chatter(BaseAgent):
                 setting: <...>
                 ...
             extra_instructions: <optional, appended to prompt>
+            live_context: <optional, what changes in each
+                           conversation; last in the prompt>
             ```
             When a ``persona`` (and optionally ``scene``) section
             is present, ``system_prompt`` is auto-generated and
@@ -840,6 +854,7 @@ class Chatter(BaseAgent):
                 self.persona,
                 self.scene,
                 self.extra_instructions,
+                self.live_context,
             )
         prompt = self.persona.to_prompt()
         if self.extra_instructions:
@@ -848,7 +863,7 @@ class Chatter(BaseAgent):
                 f"## Extra Instructions\n"
                 f"{self.extra_instructions}"
             )
-        return prompt
+        return _with_live_context(prompt, self.live_context)
 
     def _log_turn(self, what: str) -> None:
         """Log the start of a turn at debug level."""

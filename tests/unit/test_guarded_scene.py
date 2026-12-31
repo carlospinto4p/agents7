@@ -1,6 +1,7 @@
 """Unit tests for GuardedSceneChatter (no LLM required)."""
 
 import json
+import os
 from unittest.mock import patch
 
 from agents7.agents.context_guard import (
@@ -449,6 +450,52 @@ def test_a_copy_of_an_agent_with_context_keeps_one_scene_block():
 def test_a_scene_without_context_runs_the_stored_guard():
     agent = make_guarded_scene()
     assert agent.current_guard() is agent.guard
+
+
+LIVE = "Your nickname is $mi_nick."
+
+
+def _shared(one: str, other: str) -> str:
+    return os.path.commonprefix([one, other])
+
+
+def test_live_context_goes_last_in_both_prompts():
+    """All before it is the same in two conversations, so it is cached."""
+    agent = make_guarded_scene(
+        extra_instructions="Speak slowly.",
+        live_context=LIVE,
+        context_params=(NICK_PARAM,),
+    )
+    prompt, guard = agent.resolved_system_prompt, agent.current_guard()
+    agent.set_context(mi_nick="tejados")
+
+    assert prompt.endswith("## Right Now\nYour nickname is Anon.")
+    assert _shared(prompt, agent.resolved_system_prompt).endswith(
+        "Your nickname is "
+    )
+    shared = _shared(guard.prompt, agent.current_guard().prompt)
+    assert shared.endswith("## Right Now\nYour nickname is ")
+    assert "## Decision Rules" in shared
+
+
+def test_the_stored_guard_keeps_the_live_context_open():
+    agent = make_guarded_scene(
+        live_context=LIVE, context_params=(NICK_PARAM,)
+    )
+    before = agent.guard.system_prompt_identity
+    agent.set_context(mi_nick="tejados")
+
+    assert agent.guard.live_context == LIVE
+    assert agent.guard.system_prompt_identity == before
+    copy = agent.with_overrides(temperature=0.1)
+    assert copy.system_prompt.count("## Right Now") == 1
+    assert copy.current_guard().system_prompt.count("## Right Now") == 1
+
+
+def test_without_live_context_no_prompt_has_its_section():
+    agent = make_guarded_scene()
+    assert "## Right Now" not in agent.system_prompt
+    assert "## Right Now" not in agent.current_guard().system_prompt
 
 
 def test_from_yaml_persona_summary_no_scene_omits_scene_keys(tmp_path):

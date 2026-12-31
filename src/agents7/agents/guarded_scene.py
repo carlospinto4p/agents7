@@ -67,12 +67,17 @@ class GuardedSceneChatter(GuardedChatter):
         summary = self._fixed(self.guard.persona_summary)
         if scene_summary and scene_summary not in summary:
             summary = f"{summary}\n{scene_summary}"
-        if summary != self.guard.persona_summary:
+        live = self._fixed(self.live_context)
+        if (summary, live) != (
+            self.guard.persona_summary,
+            self.guard.live_context,
+        ):
             self._set_attr(
                 "guard",
                 replace(
                     self.guard,
                     persona_summary=summary,
+                    live_context=live,
                     system_prompt=_PLACEHOLDER,
                 ),
             )
@@ -93,14 +98,20 @@ class GuardedSceneChatter(GuardedChatter):
         :return: `guard` when it names no such value, otherwise a
             guard built for the current ones.
         """
-        summary = self.substitute(self.guard.persona_summary)
-        if summary == self.guard.persona_summary:
-            return self.guard
+        guard = self.guard
+        summary = self.substitute(guard.persona_summary)
+        live = self.substitute(guard.live_context)
+        if (summary, live) == (guard.persona_summary, guard.live_context):
+            return guard
         resolved = getattr(self, "_resolved_guard", None)
-        if resolved is None or resolved.persona_summary != summary:
+        if resolved is None or (summary, live) != (
+            resolved.persona_summary,
+            resolved.live_context,
+        ):
             resolved = replace(
-                self.guard,
+                guard,
                 persona_summary=summary,
+                live_context=live,
                 system_prompt=_PLACEHOLDER,
             )
             self._set_attr("_resolved_guard", resolved)

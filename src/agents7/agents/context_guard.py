@@ -18,6 +18,7 @@ from agents7.agents.config_loader import (
     load_yaml_settings,
 )
 from agents7.agents.detector import Detector
+from agents7.agents.persona import _with_live_context
 from agents7.exceptions import GuardConfigurationError
 from agents7.models.base import Property
 
@@ -470,6 +471,9 @@ class ContextGuard(Detector):
         to a bilingual (Spanish + English) list. For other
         languages set this explicitly, or let the YAML loader
         derive it from ``persona.language``.
+    :param live_context: What changes from one conversation to
+        another. It goes after the criteria and the examples, so a
+        provider's prompt cache still covers those.
     """
 
     persona_summary: str = field(
@@ -484,6 +488,7 @@ class ContextGuard(Detector):
         default_factory=lambda: list(_DEFAULT_FORBIDDEN_TERMS),
         kw_only=True,
     )
+    live_context: str = field(default="", kw_only=True)
 
     def __post_init__(self) -> None:
         if not self.persona_summary:
@@ -499,7 +504,10 @@ class ContextGuard(Detector):
                 "$forbidden_terms",
                 _render_forbidden_terms(self.forbidden_terms),
             )
-            self._set_attr("system_prompt", prompt)
+            self._set_attr(
+                "system_prompt",
+                _with_live_context(prompt, self.live_context),
+            )
         super().__post_init__()
 
     def _agent_instruction(self) -> str:

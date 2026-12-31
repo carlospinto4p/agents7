@@ -13,10 +13,13 @@ in `test_chatter.py`.
 
 import pytest
 
+from agents7.agents.chatter import Chatter
 from agents7.agents.config_loader import (
     _compose,
     resolve_config,
 )
+from agents7.agents.guarded import GuardedChatter
+from agents7.agents.guarded_scene import GuardedSceneChatter
 from agents7.exceptions import AgentConfigurationError
 
 
@@ -294,3 +297,28 @@ def test_a_fragment_must_be_a_path(tmp_path):
     )
     with pytest.raises(AgentConfigurationError, match="must be a path"):
         resolve_config(str(config))
+
+
+@pytest.mark.parametrize("loader", [Chatter, GuardedSceneChatter])
+def test_live_context_accumulates_and_ends_the_prompt(split, loader):
+    for name, text in (
+        ("characters/david", "One."),
+        ("goals/cafe_chat", "Two."),
+    ):
+        path = split.parent / f"{name}.yml"
+        path.write_text(f"{path.read_text()}live_context: |\n    {text}\n")
+
+    agent = loader.from_yaml(str(split))
+
+    assert agent.system_prompt.endswith("## Right Now\nOne.\n\nTwo.")
+
+
+def test_a_guarded_chatter_reads_live_context(tmp_path):
+    path = tmp_path / "agent.yml"
+    path.write_text(
+        "name: david\nversion: 1\nengine:\n    provider: ollama\n"
+        "    model: qwen3\npersona:\n    full_name: David\n"
+        "live_context: It is late.\n"
+    )
+    agent = GuardedChatter.from_yaml(str(path))
+    assert agent.system_prompt.endswith("## Right Now\nIt is late.")
