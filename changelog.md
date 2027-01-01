@@ -2,6 +2,11 @@
 ## Changelog - Agents7
 
 
+### v9.30.4 - 1st January 2027
+
+- Rotated changelog: archived 6 entries to `changelog/2026.md`.
+
+
 ### v9.30.3 - 31st December 2026
 
 - Updated the comments and help text of two changelog scripts from their
@@ -265,46 +270,3 @@
 ### v9.25.22 - 10th November 2026
 
 - Rotated changelog: archived 16 entries to `changelog/2026.md`.
-
-
-### v9.25.21 - 8th November 2026
-
-- Updated `.claude/rules/00-rule-index.md`: regenerated, it now lists
-  `measurement-needs-history` and `metrics-completeness`.
-
-
-### v9.25.20 - 8th November 2026
-
-- Added `.gitattributes`: text files are stored with Unix line endings.
-  Four `.claude/rules/` files and
-  `.pre-commit-scripts/check_unstaged_claude.py` were converted from
-  Windows line endings; their text is unchanged.
-
-
-### v9.25.19 - 8th November 2026
-
-- `.claude/rules/measurement-needs-history.md`: shortened from 326 to
-  about 80 lines. The nine rules and the functions and constants they
-  name are kept; the long incident accounts are gone (they stay in git
-  history).
-
-
-### v9.25.18 - 8th November 2026
-
-- `README.md`: the opening paragraph no longer says every agent answers
-  with a Pydantic model. `Chatter` and `ToolAgent` reply in text.
-
-
-### v9.25.17 - 7th November 2026
-
-- Removed `.gitlab-ci.yml`: it uploaded a wheel to GitLab's package
-  registry, and releases are now git tags on GitHub.
-- `.env.example`: removed `GITLAB_TOKEN`, which only that upload used.
-
-
-### v9.25.16 - 7th November 2026
-
-- `docs/`: removed the em dashes from the prose of the pages moved out
-  of the README in v9.25.15, by rewording each sentence (179 in all).
-  Code blocks and headings are unchanged; dashes inside code comments
-  stay.

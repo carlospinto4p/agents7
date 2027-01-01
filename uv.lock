@@ -15,7 +15,7 @@ resolution-markers = [
 
 [[package]]
 name = "agents7"
-version = "9.30.3"
+version = "9.30.4"
 source = { editable = "." }
 dependencies = [
     { name = "ollama" },
